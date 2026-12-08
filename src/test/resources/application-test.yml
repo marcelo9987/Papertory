@@ -2,7 +2,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/papertory_test
     username: papertory_app
-    password: cambiar_en_produccion
+    password: ${PAPERTORY_DB_PASSWORD}
     hikari:
       transaction-isolation: TRANSACTION_READ_COMMITTED
       maximum-pool-size: 10

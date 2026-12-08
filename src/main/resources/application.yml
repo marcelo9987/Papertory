@@ -2,10 +2,15 @@ spring:
   application:
     name: papertory
 
+  config:
+    # Secretos locales: .env en la raíz del proyecto (formato CLAVE=valor, ignorado por git).
+    # Las variables de entorno del sistema tienen prioridad sobre este fichero.
+    import: optional:file:.env[.properties]
+
   datasource:
     url: ${PAPERTORY_DB_URL:jdbc:postgresql://localhost:5432/papertory}
     username: ${PAPERTORY_DB_USER:papertory_app}
-    password: ${PAPERTORY_DB_PASSWORD:cambiar_en_produccion}
+    password: ${PAPERTORY_DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
     hikari:
       # Requerido explícitamente por el trigger trg_movimiento_validar_insercion
@@ -20,9 +25,16 @@ spring:
       hibernate:
         format_sql: true
 
+logging:
+  level:
+    # Hibernate no puede leer driver, autocommit, aislamiento ni pool cuando la conexión llega
+    # desde HikariDataSource ("undefined/unknown" en HHH10001005). Hikari sí los conoce y los
+    # imprime al arrancar con este nivel (la contraseña aparece como <masked>).
+    com.zaxxer.hikari.HikariConfig: DEBUG
+
 papertory:
   seguridad:
     jwt:
-      # En producción debe sobrescribirse con una clave secreta segura (mín. 256 bits en Base64)
-      secreto: ${PAPERTORY_JWT_SECRETO:cGFwZXJ0b3J5LWRlc2Fycm9sbG8tY2xhdmUtc2VjcmV0YS1tdXktbGFyZ2EtMjU2Yml0cw==}
+      # Clave HMAC-SHA256 en Base64 (mín. 256 bits). Se define en .env o como variable de entorno.
+      secreto: ${PAPERTORY_JWT_SECRETO}
       expiracion-ms: ${PAPERTORY_JWT_EXPIRACION_MS:86400000}

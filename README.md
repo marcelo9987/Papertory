@@ -62,12 +62,19 @@ El proyecto utiliza dos bases de datos PostgreSQL creadas con `scripts/create.sq
 
 ### Credenciales y variables de entorno (`application.yml`)
 
+Los secretos no están en el repositorio. Se leen de un fichero `.env` en la raíz del proyecto
+(ignorado por git) o de variables de entorno del sistema, que tienen prioridad:
+
+```bash
+cp .env.example .env   # y rellenar PAPERTORY_DB_PASSWORD y PAPERTORY_JWT_SECRETO
+```
+
 | Propiedad / Variable | Valor por defecto | Descripción |
 |---|---|---|
 | `PAPERTORY_DB_URL` | `jdbc:postgresql://localhost:5432/papertory` | URL JDBC de PostgreSQL |
 | `PAPERTORY_DB_USER` | `papertory_app` | Usuario de aplicación |
-| `PAPERTORY_DB_PASSWORD` | `cambiar_en_produccion` | Contraseña del rol `papertory_app` |
-| `PAPERTORY_JWT_SECRETO` | *(clave dev en Base64)* | Clave HMAC-SHA256 en Base64 (mín. 256 bits) |
+| `PAPERTORY_DB_PASSWORD` | *(obligatoria)* | Contraseña del rol `papertory_app` (también la usan los tests) |
+| `PAPERTORY_JWT_SECRETO` | *(obligatoria)* | Clave HMAC-SHA256 en Base64 (mín. 256 bits): `openssl rand -base64 32` |
 | `PAPERTORY_JWT_EXPIRACION_MS` | `86400000` (24h) | Duración del token JWT |
 
 ### Cómo reiniciar `papertory_test` desde cero (si fuese necesario)
