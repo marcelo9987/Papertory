@@ -1,0 +1,28 @@
+.pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--borde);
+}
+
+.pestanas button {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--texto-suave);
+  padding: 0.6rem 0.9rem;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  cursor: pointer;
+}
+
+.pestanas button:hover {
+  color: var(--texto);
+}
+
+.pestanas button.activa {
+  color: var(--primario);
+  border-bottom-color: var(--primario);
+}

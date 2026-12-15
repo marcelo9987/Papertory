@@ -1,0 +1,96 @@
+.menu {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 230px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.25rem 1rem;
+  background: var(--superficie);
+  border-right: 1px solid var(--borde);
+}
+
+.menu-marca {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.menu-logo {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: #fff;
+  background: var(--degradado);
+}
+
+.menu-enlaces {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.menu-enlaces a {
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  color: var(--texto-suave);
+  font-weight: 500;
+}
+
+.menu-enlaces a:hover {
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+.menu-enlaces a.activo {
+  background: var(--primario-claro);
+  color: var(--primario);
+  font-weight: 600;
+}
+
+.menu-usuario {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--borde);
+}
+
+.menu-usuario span {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+
+/* En pantallas estrechas el menú pasa a ser una barra superior */
+@media (max-width: 800px) {
+  .menu {
+    position: static;
+    height: auto;
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    border-right: 0;
+    border-bottom: 1px solid var(--borde);
+  }
+
+  .menu-enlaces {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .menu-usuario {
+    margin-top: 0;
+    margin-left: auto;
+    padding-top: 0;
+    border-top: 0;
+  }
+}

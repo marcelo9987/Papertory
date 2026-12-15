@@ -1,0 +1,75 @@
+'use client';
+
+import { FormEvent, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
+import { leerError } from "@/lib/errores";
+import "./page.css";
+
+const Login = () => {
+    const router = useRouter();
+    const { sesion, cargando, iniciarSesion } = useAuth();
+
+    const [correo, setCorreo] = useState<string>("");
+    const [contrasena, setContrasena] = useState<string>("");
+    const [enviando, setEnviando] = useState<boolean>(false);
+    const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        document.title = "Iniciar sesión · Papertory";
+    }, []);
+
+    // Si ya hay sesión, directamente al panel
+    useEffect(() => {
+        if (!cargando && sesion) {
+            router.replace("/");
+        }
+    }, [cargando, sesion, router]);
+
+    const enviar = async (e: FormEvent) => {
+        e.preventDefault();
+        setEnviando(true);
+        setError(null);
+        try {
+            await iniciarSesion(correo, contrasena);
+            router.replace("/");
+        } catch (err) {
+            setError(leerError(err).mensaje);
+        } finally {
+            setEnviando(false);
+        }
+    };
+
+    return (
+        <main className="login-pagina">
+            <form className="login-tarjeta" onSubmit={enviar}>
+                <div className="login-marca">
+                    <span className="login-logo">P</span>
+                    <div>
+                        <h1>Papertory</h1>
+                        <p>Inventario de material promocional</p>
+                    </div>
+                </div>
+
+                {error && <div className="mensaje mensaje-error">{error}</div>}
+
+                <div className="campo">
+                    <label htmlFor="correo">Correo</label>
+                    <input id="correo" type="email" autoComplete="username" required
+                           value={correo} onChange={(e) => setCorreo(e.target.value)}/>
+                </div>
+                <div className="campo">
+                    <label htmlFor="contrasena">Contraseña</label>
+                    <input id="contrasena" type="password" autoComplete="current-password" required
+                           value={contrasena} onChange={(e) => setContrasena(e.target.value)}/>
+                </div>
+
+                <button className="boton" type="submit" disabled={enviando}>
+                    {enviando ? "Entrando..." : "Entrar"}
+                </button>
+            </form>
+        </main>
+    );
+};
+
+export default Login;

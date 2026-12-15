@@ -1,0 +1,369 @@
+/* ---- Variables de diseño ---- */
+:root {
+  --fondo: #f1f5f9;
+  --superficie: #ffffff;
+  --texto: #0f172a;
+  --texto-suave: #64748b;
+  --borde: #e2e8f0;
+  --primario: #4f46e5;
+  --primario-claro: #eef2ff;
+  --degradado: linear-gradient(135deg, #4f46e5, #0ea5e9);
+  --exito: #16a34a;
+  --exito-claro: #dcfce7;
+  --aviso: #d97706;
+  --aviso-claro: #fef3c7;
+  --peligro: #dc2626;
+  --peligro-claro: #fee2e2;
+  --radio: 12px;
+  --sombra: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+body {
+  color: var(--texto);
+  background: var(--fondo);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1 {
+  font-size: 1.6rem;
+}
+
+h2 {
+  font-size: 1.15rem;
+  margin-bottom: 0.75rem;
+}
+
+/* ---- Cabecera de cada página ---- */
+.cabecera-pagina {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.cabecera-pagina p {
+  color: var(--texto-suave);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* ---- Botones ---- */
+.boton,
+.boton-secundario,
+.boton-peligro {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 10px;
+  padding: 0.55rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  white-space: nowrap;
+}
+
+.boton {
+  color: #fff;
+  background: var(--degradado);
+}
+
+.boton-secundario {
+  color: var(--texto);
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+}
+
+.boton-peligro {
+  color: var(--peligro);
+  background: var(--peligro-claro);
+}
+
+.boton:hover,
+.boton-secundario:hover,
+.boton-peligro:hover {
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.boton-pequeno {
+  padding: 0.3rem 0.65rem;
+  font-size: 0.85rem;
+}
+
+/* ---- Tarjetas ---- */
+.tarjeta {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.rejilla-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.dato {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 1rem 1.25rem;
+}
+
+.dato span {
+  display: block;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+
+.dato strong {
+  font-size: 1.6rem;
+}
+
+/* ---- Tablas ---- */
+.contenedor-tabla {
+  overflow-x: auto;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla th,
+.tabla td {
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--borde);
+  vertical-align: middle;
+}
+
+.tabla th {
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.tabla tbody tr:hover {
+  background: #f8fafc;
+}
+
+.tabla .numero {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla a {
+  color: var(--primario);
+  font-weight: 600;
+}
+
+/* ---- Insignias ---- */
+.insignia {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--primario-claro);
+  color: var(--primario);
+}
+
+.insignia-exito {
+  background: var(--exito-claro);
+  color: var(--exito);
+}
+
+.insignia-aviso {
+  background: var(--aviso-claro);
+  color: var(--aviso);
+}
+
+.insignia-peligro {
+  background: var(--peligro-claro);
+  color: var(--peligro);
+}
+
+.insignia-neutra {
+  background: var(--borde);
+  color: var(--texto-suave);
+}
+
+/* ---- Formularios ---- */
+.formulario {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.campo-ancho {
+  grid-column: 1 / -1;
+}
+
+.campo label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.campo input,
+.campo select,
+.campo textarea,
+.filtros input,
+.filtros select {
+  font: inherit;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus,
+.filtros input:focus,
+.filtros select:focus {
+  outline: 2px solid var(--primario);
+  outline-offset: -1px;
+}
+
+.campo small {
+  color: var(--texto-suave);
+}
+
+.campo .error-campo {
+  color: var(--peligro);
+}
+
+.botones-formulario {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* ---- Filtros de los listados ---- */
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.filtros label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* ---- Mensajes ---- */
+.mensaje {
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  margin-bottom: 1rem;
+  color: var(--texto-suave);
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+}
+
+.mensaje-error {
+  color: var(--peligro);
+  background: var(--peligro-claro);
+  border-color: transparent;
+}
+
+.mensaje-exito {
+  color: var(--exito);
+  background: var(--exito-claro);
+  border-color: transparent;
+}
+
+/* ---- Lista de definiciones (fichas de detalle) ---- */
+.ficha {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.ficha dt {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+
+.ficha dd {
+  font-weight: 600;
+}
+
+.texto-suave {
+  color: var(--texto-suave);
+}
+
+.filtro-casilla {
+  justify-content: end;
+  padding-bottom: 0.55rem;
+}
+
+.formulario-apertura {
+  margin-top: 1.25rem;
+  margin-bottom: 0;
+}
+
+.parrafo-ajuste {
+  margin-bottom: 1rem;
+}
+
+.tabla tfoot th {
+  color: var(--texto);
+  font-size: inherit;
+  text-transform: none;
+  letter-spacing: normal;
+  border-bottom: 0;
+}

@@ -43,3 +43,6 @@ build/
 Papertory-backend/skills/
 Papertory-backend/docs/GUIA_PROBAS*.md
 Papertory-backend/docs/postman/
+
+### Documentación interna (solo local) ###
+/docs/
