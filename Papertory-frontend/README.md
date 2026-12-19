@@ -24,7 +24,15 @@ solo habla con el front y no hace falta CORS. Si el backend está en otra URL:
 PAPERTORY_API_URL=http://otro-host:8080 npm run dev
 ```
 
-> En `npm run build` la URL del backend se fija al compilar: define `PAPERTORY_API_URL` antes del build.
+Los errores fuera de las ventanas modales muestran el gato de [http.cat](https://http.cat) de su código HTTP.
+Para quitarlos (por ejemplo, en un equipo sin internet o en una demo seria):
+
+```bash
+PAPERTORY_GATOS_HTTP=false npm run dev
+```
+
+> En `npm run build` estas variables se fijan al compilar: defínelas antes del build. También se pueden poner
+> en un fichero `.env.local` en esta carpeta (ignorado por git); con `next dev`, hay que reiniciarlo tras cambiarlo.
 
 ## Estructura
 

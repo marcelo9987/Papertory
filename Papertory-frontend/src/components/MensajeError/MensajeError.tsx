@@ -3,9 +3,12 @@
 import { ErrorApi } from "@/lib/errores";
 import "./MensajeError.css";
 
+// Se pueden desactivar con PAPERTORY_GATOS_HTTP=false (ver next.config.ts)
+const GATOS_HTTP = process.env.PAPERTORY_GATOS_HTTP !== "false";
+
 // Gato de http.cat con el código HTTP. Si no se puede cargar (sin conexión a internet), no se muestra.
 // no-referrer: http.cat no necesita saber desde qué página de Papertory se pide la imagen.
-export const GatoHttp = ({ estado, ancho = 160 }: { estado: number, ancho?: number }) => (
+export const GatoHttp = ({ estado, ancho = 160 }: { estado: number, ancho?: number }) => GATOS_HTTP && (
     // eslint-disable-next-line @next/next/no-img-element -- imagen externa pequeña; next/image no aporta nada aquí
     <img className="gato-http" src={`https://http.cat/${estado}.jpg`} alt={`HTTP ${estado}`}
          title={`HTTP ${estado}`} width={ancho} height={Math.round(ancho * 0.8)}

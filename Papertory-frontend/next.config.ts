@@ -4,6 +4,9 @@ import type { NextConfig } from "next";
 // así el navegador solo habla con el front y no hace falta configurar CORS en el backend.
 const urlBackend = process.env.PAPERTORY_API_URL ?? "http://localhost:8080";
 
+// Gatos de http.cat en los mensajes de error: activados salvo que se ponga PAPERTORY_GATOS_HTTP=false
+const gatosHttp = process.env.PAPERTORY_GATOS_HTTP === "false" ? "false" : "true";
+
 const nextConfig: NextConfig = {
   reactCompiler: true,
   // El indicador de desarrollo de Next tapaba el botón "Cerrar sesión" del menú
@@ -13,6 +16,8 @@ const nextConfig: NextConfig = {
   experimental: { agentUpgrade: false },
   // Permite abrir el servidor de desarrollo desde otros equipos de la red local
   allowedDevOrigins: ["192.168.2.116"],
+  // Valores de configuración que necesita el navegador (se fijan al arrancar next dev o al compilar)
+  env: { PAPERTORY_GATOS_HTTP: gatosHttp },
   async rewrites() {
     return [
       {
