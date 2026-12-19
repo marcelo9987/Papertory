@@ -24,7 +24,8 @@ solo habla con el front y no hace falta CORS. Si el backend está en otra URL:
 PAPERTORY_API_URL=http://otro-host:8080 npm run dev
 ```
 
-Los errores fuera de las ventanas modales muestran el gato de [http.cat](https://http.cat) de su código HTTP.
+Cuando un error ocupa el sitio del contenido (una pantalla o una sección que no se puede cargar) se muestra el gato
+de [http.cat](https://http.cat) de su código HTTP. Los errores de formularios y acciones van solo con el texto.
 Para quitarlos (por ejemplo, en un equipo sin internet o en una demo seria):
 
 ```bash
@@ -53,7 +54,7 @@ src/
 │       ├── usuarios/          #   "
 │       └── perfil/            # Datos propios y cambio de la contraseña propia (cualquier rol)
 ├── components/                # Menu, ProductoForm, TablaMovimientos, Dialogo (ventana modal común), *Dialogo,
-│                              # MensajeError (errores con su gato de http.cat)...
+│                              # MensajeError (errores; gato de http.cat si falta el contenido)...
 ├── context/
 │   ├── AuthContext.tsx        # Sesión: login, logout, rol
 │   └── IdiomaContext.tsx      # Idioma: useIdioma() -> { t, formatearNumero, cambiarIdioma }

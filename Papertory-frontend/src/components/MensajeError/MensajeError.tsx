@@ -20,21 +20,21 @@ export const GatoHttp = ({ estado, ancho = 160 }: { estado: number, ancho?: numb
          }}/>
 );
 
-// Mensaje de error de una petición a la API, con su gato si se conoce el código HTTP.
-// Para errores fuera de las ventanas modales (los diálogos muestran solo el texto).
-export const MensajeError = ({ error }: { error: ErrorApi | null }) => {
+// Mensaje de error de una petición a la API.
+// El gato solo sale cuando el error ocupa el sitio de un contenido que no se ha podido cargar
+// (conGato, ver Estado). En formularios y acciones (login, borrar...) el usuario solo necesita leer
+// qué pasa para corregirlo, y la imagen distraería: ahí va solo el texto.
+export const MensajeError = ({ error, conGato = false }: { error: ErrorApi | null, conGato?: boolean }) => {
     const { t } = useIdioma();
     if (!error) return null;
-    return <MensajeConGato mensaje={textoError(error, t)} estado={error.estado}/>;
+    const gato = conGato && error.estado !== undefined;
+    return (
+        <div className={`mensaje mensaje-error${gato ? " mensaje-gato" : ""}`} role="alert">
+            {gato && <GatoHttp estado={error.estado!}/>}
+            <span>{textoError(error, t)}</span>
+        </div>
+    );
 };
-
-// Lo mismo para errores que detecta la propia interfaz, p. ej. un 403 si el rol no tiene permiso
-export const MensajeConGato = ({ mensaje, estado }: { mensaje: string, estado?: number }) => (
-    <div className="mensaje mensaje-error mensaje-gato" role="alert">
-        {estado && <GatoHttp estado={estado}/>}
-        <span>{mensaje}</span>
-    </div>
-);
 
 // Pantalla de error completa, para cuando el error es lo único que hay en la pantalla: sin permiso (403),
 // recurso o ruta que no existe (404)... Gato grande, título, mensaje y un botón para volver al inicio.
