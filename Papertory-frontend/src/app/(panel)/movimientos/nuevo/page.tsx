@@ -10,6 +10,7 @@ import { useCarga } from "@/lib/useCarga";
 import { formatearFecha, formatearNumero, hoy, NOMBRE_TIPO_MOVIMIENTO } from "@/lib/formato";
 import { Estado } from "@/components/Estado/Estado";
 import { TipoMovimiento } from "@/types";
+import { MensajeError } from "@/components/MensajeError/MensajeError";
 
 // Los ajustes no se registran aquí: corrigen un movimiento concreto (ver /movimientos/[id])
 const TIPOS: TipoMovimiento[] = ["SALIDA", "DEVOLUCION", "PERDIDA"];
@@ -67,7 +68,7 @@ const FormularioMovimiento = () => {
 
             {!cargando && !errorCarga &&
                 <form className="tarjeta" onSubmit={guardar}>
-                    {error && <div className="mensaje mensaje-error">{error.mensaje}</div>}
+                    <MensajeError error={error}/>
 
                     <div className="formulario">
                         <div className="campo campo-ancho">

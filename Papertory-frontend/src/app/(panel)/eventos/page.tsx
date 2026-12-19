@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { eliminarEvento, getEventos } from "@/lib/api/catalogos";
-import { leerError } from "@/lib/errores";
+import { ErrorApi, leerError } from "@/lib/errores";
 import { formatearFecha, hoy } from "@/lib/formato";
 import { useCarga } from "@/lib/useCarga";
 import { Estado } from "@/components/Estado/Estado";
 import { EventoDialogo } from "@/components/EventoDialogo/EventoDialogo";
 import { Evento } from "@/types";
+import { MensajeConGato, MensajeError } from "@/components/MensajeError/MensajeError";
 
 // Qué diálogo está abierto: ninguno, alta de evento o edición de uno concreto
 type Dialogo = { tipo: "nuevo" } | { tipo: "editar", evento: Evento } | null;
@@ -21,7 +22,7 @@ const Eventos = () => {
     const [busqueda, setBusqueda] = useState<string>("");
     const [dialogo, setDialogo] = useState<Dialogo>(null);
     const [aviso, setAviso] = useState<string | null>(null);
-    const [errorAccion, setErrorAccion] = useState<string | null>(null);
+    const [errorAccion, setErrorAccion] = useState<ErrorApi | null>(null);
     const [ocupado, setOcupado] = useState<boolean>(false);
 
     const { datos: eventos, cargando, error, recargar } =
@@ -35,7 +36,7 @@ const Eventos = () => {
         return (
             <>
                 <header className="cabecera-pagina"><h1>Eventos</h1></header>
-                <div className="mensaje mensaje-error">Solo un administrador puede gestionar eventos.</div>
+                <MensajeConGato estado={403} mensaje="Solo un administrador puede gestionar eventos."/>
             </>
         );
     }
@@ -61,7 +62,7 @@ const Eventos = () => {
             setAviso(`Se ha eliminado el evento "${evento.nombre}".`);
             recargar();
         } catch (err) {
-            setErrorAccion(leerError(err).mensaje);
+            setErrorAccion(leerError(err));
         } finally {
             setOcupado(false);
         }
@@ -110,7 +111,7 @@ const Eventos = () => {
             </div>
 
             {aviso && <div className="mensaje mensaje-exito">{aviso}</div>}
-            {errorAccion && <div className="mensaje mensaje-error">{errorAccion}</div>}
+            <MensajeError error={errorAccion}/>
             <Estado cargando={cargando} error={error}/>
 
             {eventos &&

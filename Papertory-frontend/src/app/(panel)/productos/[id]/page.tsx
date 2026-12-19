@@ -5,10 +5,11 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { cambiarActivo, eliminarProducto, getExistenciasProducto, getProducto } from "@/lib/api/productos";
-import { leerError } from "@/lib/errores";
+import { ErrorApi, leerError } from "@/lib/errores";
 import { useCarga } from "@/lib/useCarga";
 import { formatearFecha, formatearNumero, NOMBRE_COLOR, NOMBRE_TIPO_PRODUCTO } from "@/lib/formato";
 import { Estado } from "@/components/Estado/Estado";
+import { MensajeError } from "@/components/MensajeError/MensajeError";
 
 const DetalleProducto = () => {
     const { id } = useParams<{ id: string }>();
@@ -18,7 +19,7 @@ const DetalleProducto = () => {
     const producto = useCarga(() => getProducto(Number(id)), [id]);
     const existencias = useCarga(() => getExistenciasProducto(Number(id)), [id]);
 
-    const [errorAccion, setErrorAccion] = useState<string | null>(null);
+    const [errorAccion, setErrorAccion] = useState<ErrorApi | null>(null);
     const [ocupado, setOcupado] = useState<boolean>(false);
 
     useEffect(() => {
@@ -33,7 +34,7 @@ const DetalleProducto = () => {
             await cambiarActivo(producto.datos.idProducto, !producto.datos.activo);
             producto.recargar();
         } catch (err) {
-            setErrorAccion(leerError(err).mensaje);
+            setErrorAccion(leerError(err));
         } finally {
             setOcupado(false);
         }
@@ -49,7 +50,7 @@ const DetalleProducto = () => {
             router.push("/productos");
         } catch (err) {
             // 409 si tiene existencias: en ese caso hay que desactivarlo
-            setErrorAccion(leerError(err).mensaje);
+            setErrorAccion(leerError(err));
             setOcupado(false);
         }
     };
@@ -84,7 +85,7 @@ const DetalleProducto = () => {
                         }
                     </header>
 
-                    {errorAccion && <div className="mensaje mensaje-error">{errorAccion}</div>}
+                    <MensajeError error={errorAccion}/>
 
                     <section className="tarjeta">
                         <h2>Datos</h2>

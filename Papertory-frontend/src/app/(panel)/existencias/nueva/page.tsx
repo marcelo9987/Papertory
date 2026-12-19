@@ -11,6 +11,7 @@ import { ErrorApi, leerError } from "@/lib/errores";
 import { useCarga } from "@/lib/useCarga";
 import { hoy } from "@/lib/formato";
 import { Estado } from "@/components/Estado/Estado";
+import { MensajeError } from "@/components/MensajeError/MensajeError";
 
 const FormularioRecepcion = () => {
     const router = useRouter();
@@ -76,7 +77,7 @@ const FormularioRecepcion = () => {
 
             {!cargando && !errorCarga &&
                 <form className="tarjeta" onSubmit={guardar}>
-                    {error && <div className="mensaje mensaje-error">{error.mensaje}</div>}
+                    <MensajeError error={error}/>
 
                     <div className="formulario">
                         <div className="campo">

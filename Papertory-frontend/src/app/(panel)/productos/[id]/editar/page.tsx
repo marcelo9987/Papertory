@@ -7,6 +7,7 @@ import { getProducto } from "@/lib/api/productos";
 import { useCarga } from "@/lib/useCarga";
 import { Estado } from "@/components/Estado/Estado";
 import { ProductoForm } from "@/components/ProductoForm/ProductoForm";
+import { MensajeConGato } from "@/components/MensajeError/MensajeError";
 
 const EditarProducto = () => {
     const { id } = useParams<{ id: string }>();
@@ -18,7 +19,7 @@ const EditarProducto = () => {
     }, []);
 
     if (!esAdmin) {
-        return <div className="mensaje mensaje-error">Solo un administrador puede editar productos.</div>;
+        return <MensajeConGato estado={403} mensaje="Solo un administrador puede editar productos."/>;
     }
 
     return (

@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { eliminarLocalizacion, getLocalizaciones } from "@/lib/api/catalogos";
-import { leerError } from "@/lib/errores";
+import { ErrorApi, leerError } from "@/lib/errores";
 import { useCarga } from "@/lib/useCarga";
 import { Estado } from "@/components/Estado/Estado";
 import { LocalizacionDialogo } from "@/components/LocalizacionDialogo/LocalizacionDialogo";
 import { Localizacion } from "@/types";
+import { MensajeConGato, MensajeError } from "@/components/MensajeError/MensajeError";
 
 // Qué diálogo está abierto: ninguno, alta de localización o edición de una concreta
 type Dialogo = { tipo: "nuevo" } | { tipo: "editar", localizacion: Localizacion } | null;
@@ -17,7 +18,7 @@ const Localizaciones = () => {
     const [busqueda, setBusqueda] = useState<string>("");
     const [dialogo, setDialogo] = useState<Dialogo>(null);
     const [aviso, setAviso] = useState<string | null>(null);
-    const [errorAccion, setErrorAccion] = useState<string | null>(null);
+    const [errorAccion, setErrorAccion] = useState<ErrorApi | null>(null);
     const [ocupado, setOcupado] = useState<boolean>(false);
 
     const { datos: localizaciones, cargando, error, recargar } =
@@ -31,7 +32,7 @@ const Localizaciones = () => {
         return (
             <>
                 <header className="cabecera-pagina"><h1>Localizaciones</h1></header>
-                <div className="mensaje mensaje-error">Solo un administrador puede gestionar localizaciones.</div>
+                <MensajeConGato estado={403} mensaje="Solo un administrador puede gestionar localizaciones."/>
             </>
         );
     }
@@ -57,7 +58,7 @@ const Localizaciones = () => {
             setAviso(`Se ha eliminado la localización "${localizacion.nombre}".`);
             recargar();
         } catch (err) {
-            setErrorAccion(leerError(err).mensaje);
+            setErrorAccion(leerError(err));
         } finally {
             setOcupado(false);
         }
@@ -87,7 +88,7 @@ const Localizaciones = () => {
             </div>
 
             {aviso && <div className="mensaje mensaje-exito">{aviso}</div>}
-            {errorAccion && <div className="mensaje mensaje-error">{errorAccion}</div>}
+            <MensajeError error={errorAccion}/>
             <Estado cargando={cargando} error={error}/>
 
             {localizaciones &&

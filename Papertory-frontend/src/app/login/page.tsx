@@ -3,7 +3,8 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { leerError } from "@/lib/errores";
+import { ErrorApi, leerError } from "@/lib/errores";
+import { MensajeError } from "@/components/MensajeError/MensajeError";
 import "./page.css";
 
 const Login = () => {
@@ -13,7 +14,7 @@ const Login = () => {
     const [correo, setCorreo] = useState<string>("");
     const [contrasena, setContrasena] = useState<string>("");
     const [enviando, setEnviando] = useState<boolean>(false);
-    const [error, setError] = useState<string | null>(null);
+    const [error, setError] = useState<ErrorApi | null>(null);
 
     useEffect(() => {
         document.title = "Iniciar sesión · Papertory";
@@ -34,7 +35,7 @@ const Login = () => {
             await iniciarSesion(correo, contrasena);
             router.replace("/");
         } catch (err) {
-            setError(leerError(err).mensaje);
+            setError(leerError(err));
         } finally {
             setEnviando(false);
         }
@@ -51,7 +52,7 @@ const Login = () => {
                     </div>
                 </div>
 
-                {error && <div className="mensaje mensaje-error">{error}</div>}
+                <MensajeError error={error}/>
 
                 <div className="campo">
                     <label htmlFor="correo">Correo</label>

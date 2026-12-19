@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { ProductoForm } from "@/components/ProductoForm/ProductoForm";
+import { MensajeConGato } from "@/components/MensajeError/MensajeError";
 
 const NuevoProducto = () => {
     const { esAdmin } = useAuth();
@@ -18,7 +19,7 @@ const NuevoProducto = () => {
             </header>
             {esAdmin
                 ? <ProductoForm/>
-                : <div className="mensaje mensaje-error">Solo un administrador puede crear productos.</div>}
+                : <MensajeConGato estado={403} mensaje="Solo un administrador puede crear productos."/>}
         </>
     );
 };

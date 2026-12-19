@@ -4,11 +4,12 @@ import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { getExistencia, getMovimientosExistencia, registrarApertura } from "@/lib/api/existencias";
-import { leerError } from "@/lib/errores";
+import { ErrorApi, leerError } from "@/lib/errores";
 import { useCarga } from "@/lib/useCarga";
 import { formatearFecha, formatearNumero, hoy } from "@/lib/formato";
 import { Estado } from "@/components/Estado/Estado";
 import { TablaMovimientos } from "@/components/TablaMovimientos/TablaMovimientos";
+import { MensajeError } from "@/components/MensajeError/MensajeError";
 
 const DetalleExistencia = () => {
     const { id } = useParams<{ id: string }>();
@@ -16,7 +17,7 @@ const DetalleExistencia = () => {
     const movimientos = useCarga(() => getMovimientosExistencia(Number(id)), [id]);
 
     const [fechaApertura, setFechaApertura] = useState<string>(hoy());
-    const [errorApertura, setErrorApertura] = useState<string | null>(null);
+    const [errorApertura, setErrorApertura] = useState<ErrorApi | null>(null);
     const [guardando, setGuardando] = useState<boolean>(false);
 
     useEffect(() => {
@@ -31,7 +32,7 @@ const DetalleExistencia = () => {
             await registrarApertura(Number(id), fechaApertura);
             existencia.recargar();
         } catch (err) {
-            setErrorApertura(leerError(err).mensaje);
+            setErrorApertura(leerError(err));
         } finally {
             setGuardando(false);
         }
@@ -91,7 +92,7 @@ const DetalleExistencia = () => {
                                 </button>
                             </form>
                         }
-                        {errorApertura && <div className="mensaje mensaje-error">{errorApertura}</div>}
+                        <MensajeError error={errorApertura}/>
                     </section>
 
                     <section className="tarjeta">

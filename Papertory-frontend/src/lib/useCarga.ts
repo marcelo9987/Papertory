@@ -1,14 +1,14 @@
 'use client';
 
 import { useEffect, useState } from "react";
-import { leerError } from "@/lib/errores";
+import { ErrorApi, leerError } from "@/lib/errores";
 
 // Carga datos de la API al montar el componente y cada vez que cambian las dependencias.
 // Devuelve también recargar() para volver a pedirlos (por ejemplo, tras guardar un cambio).
 export const useCarga = <T, >(cargar: () => Promise<T>, dependencias: unknown[] = []) => {
     const [datos, setDatos] = useState<T | null>(null);
     const [cargando, setCargando] = useState<boolean>(true);
-    const [error, setError] = useState<string | null>(null);
+    const [error, setError] = useState<ErrorApi | null>(null);
     const [version, setVersion] = useState<number>(0);
 
     useEffect(() => {
@@ -21,7 +21,7 @@ export const useCarga = <T, >(cargar: () => Promise<T>, dependencias: unknown[] 
                 if (!cancelado) setDatos(resultado);
             })
             .catch((err) => {
-                if (!cancelado) setError(leerError(err).mensaje);
+                if (!cancelado) setError(leerError(err));
             })
             .finally(() => {
                 if (!cancelado) setCargando(false);

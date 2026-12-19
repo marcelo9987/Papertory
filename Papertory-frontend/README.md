@@ -32,6 +32,7 @@ PAPERTORY_API_URL=http://otro-host:8080 npm run dev
 src/
 ├── app/
 │   ├── login/                 # Inicio de sesión (pública)
+│   ├── not-found.tsx          # Página 404 para rutas que no existen
 │   └── (panel)/               # Pantallas con sesión: layout con menú y redirección al login
 │       ├── page.tsx           # Inicio: resumen y stock bajo
 │       ├── productos/         # Listado, detalle, alta y edición (alta/edición: solo admin)
@@ -42,7 +43,8 @@ src/
 │       ├── localizaciones/    #   "
 │       ├── eventos/           #   "
 │       └── usuarios/          #   "
-├── components/                # Menu, ProductoForm, TablaMovimientos, Dialogo (ventana modal común), *Dialogo...
+├── components/                # Menu, ProductoForm, TablaMovimientos, Dialogo (ventana modal común), *Dialogo,
+│                              # MensajeError (errores con su gato de http.cat)...
 ├── context/AuthContext.tsx    # Sesión: login, logout, rol
 ├── lib/
 │   ├── api/                   # Una función por endpoint del backend

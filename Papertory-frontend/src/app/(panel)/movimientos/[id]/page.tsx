@@ -8,6 +8,7 @@ import { ErrorApi, leerError } from "@/lib/errores";
 import { useCarga } from "@/lib/useCarga";
 import { esIncremento, formatearFecha, formatearNumero, hoy, NOMBRE_TIPO_MOVIMIENTO } from "@/lib/formato";
 import { Estado } from "@/components/Estado/Estado";
+import { MensajeError } from "@/components/MensajeError/MensajeError";
 
 type TipoAjuste = "AJUSTE_ENTRADA" | "AJUSTE_SALIDA";
 
@@ -83,7 +84,7 @@ const DetalleMovimiento = () => {
                             de entrada si se retiraron unidades de más, o de salida si se retiraron de menos.
                         </p>
 
-                        {errorAjuste && <div className="mensaje mensaje-error">{errorAjuste.mensaje}</div>}
+                        <MensajeError error={errorAjuste}/>
 
                         <div className="formulario">
                             <div className="campo">

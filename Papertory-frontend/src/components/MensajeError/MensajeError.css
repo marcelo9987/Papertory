@@ -1,0 +1,17 @@
+.mensaje-gato {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.mensaje-gato span {
+  flex: 1 1 12rem;
+}
+
+.gato-http {
+  flex: 0 0 auto;
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}

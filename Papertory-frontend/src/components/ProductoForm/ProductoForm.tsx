@@ -11,6 +11,7 @@ import {
 import { ErrorApi, leerError } from "@/lib/errores";
 import { NOMBRE_COLOR, NOMBRE_TIPO_PRODUCTO } from "@/lib/formato";
 import { ColorMerchandising, Producto, TipoProducto } from "@/types";
+import { MensajeError } from "@/components/MensajeError/MensajeError";
 
 type Props = {
     // Si se pasa, el formulario edita ese producto; si no, crea uno nuevo
@@ -82,7 +83,7 @@ export const ProductoForm = ({ producto }: Props) => {
 
     return (
         <form className="tarjeta" onSubmit={guardar}>
-            {error && <div className="mensaje mensaje-error">{error.mensaje}</div>}
+            <MensajeError error={error}/>
 
             <div className="formulario">
                 <div className="campo">
