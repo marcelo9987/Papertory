@@ -105,7 +105,8 @@ JAVA_HOME=/usr/lib/jvm/java-21-openjdk mvn test
 
 Pruebas incluidas en `src/test/java/org/marcesoft/backend/papertory/`:
 - `PapertoryIntegracionTest`: valida `ddl-auto: validate`, catálogo (`MaterialPromocional` y `Merchandising`), existencias, fecha de apertura única, movimientos, ajustes con herencia de evento, anonimización, JWT y RBAC (`@WithMockUser`).
-- `ApiRestIntegracionTest`: API REST extremo a extremo con MockMvc y JWT real (login, 401/403/400/404/409, RBAC admin/operador, flujo recepción → salida → ajuste → devolución, anonimización).
+- `ApiRestIntegracionTest`: API REST extremo a extremo con MockMvc y JWT real (login, 401/403/400/404/409, RBAC admin/operador, flujo recepción → salida → ajuste → devolución, anonimización, cambio de la contraseña propia).
+- `CatalogoApiIntegracionTest`: edición, listados con filtros (VAT, tipo, código, rango de fechas de eventos) y borrado de proveedores, localizaciones, eventos y productos, incluido el 409 si tienen existencias o movimientos asociados.
 - `InformeApiIntegracionTest`: informes de stock, stock bajo, localizaciones, movimientos por período y consumo por evento sobre un escenario conocido.
 - `ConcurrenciaStockAceptacionTest`: verifica la prueba de aceptación de `main.pdf` (saldo inicial `10`, dos salidas concurrentes de `7` y `5` → exactamente una tiene éxito y otra falla con `ConflictoEstadoExcepcion`, dejando saldo `3` o `5`).
 
