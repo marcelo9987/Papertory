@@ -5,17 +5,18 @@ import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { getInformeStock } from "@/lib/api/informes";
 import { useCarga } from "@/lib/useCarga";
-import { formatearNumero } from "@/lib/formato";
 import { Estado } from "@/components/Estado/Estado";
+import { useIdioma } from "@/context/IdiomaContext";
 
 const Inicio = () => {
     const { sesion } = useAuth();
+    const { t, formatearNumero } = useIdioma();
     const [umbral, setUmbral] = useState<number>(10);
     const { datos: stock, cargando, error } = useCarga(() => getInformeStock({ soloActivos: true }));
 
     useEffect(() => {
-        document.title = "Inicio · Papertory";
-    }, []);
+        document.title = `${t.inicio.titulo} · Papertory`;
+    }, [t]);
 
     // El informe /stock-bajo existe en el backend, pero con /stock ya tenemos todo lo necesario
     const stockBajo = (stock ?? [])
@@ -27,12 +28,12 @@ const Inicio = () => {
         <>
             <header className="cabecera-pagina">
                 <div>
-                    <h1>Hola, {sesion?.nombre}</h1>
-                    <p>Resumen del inventario</p>
+                    <h1>{t.inicio.saludo(sesion?.nombre ?? "")}</h1>
+                    <p>{t.inicio.subtitulo}</p>
                 </div>
                 <div className="acciones">
-                    <Link href="/movimientos/nuevo" className="boton">Registrar movimiento</Link>
-                    <Link href="/existencias/nueva" className="boton-secundario">Recepción de mercancía</Link>
+                    <Link href="/movimientos/nuevo" className="boton">{t.movimientos.registrar}</Link>
+                    <Link href="/existencias/nueva" className="boton-secundario">{t.recepcion.titulo}</Link>
                 </div>
             </header>
 
@@ -42,25 +43,25 @@ const Inicio = () => {
                 <>
                     <div className="rejilla-tarjetas">
                         <div className="dato">
-                            <span>Productos activos</span>
+                            <span>{t.inicio.productosActivos}</span>
                             <strong>{formatearNumero(stock.length)}</strong>
                         </div>
                         <div className="dato">
-                            <span>Unidades en stock</span>
+                            <span>{t.inicio.unidadesEnStock}</span>
                             <strong>{formatearNumero(unidadesTotales)}</strong>
                         </div>
                         <div className="dato">
-                            <span>Con stock bajo (≤ {umbral})</span>
+                            <span>{t.inicio.conStockBajo(umbral)}</span>
                             <strong>{formatearNumero(stockBajo.length)}</strong>
                         </div>
                     </div>
 
                     <section className="tarjeta">
                         <div className="cabecera-pagina">
-                            <h2>Productos con stock bajo</h2>
+                            <h2>{t.inicio.stockBajo}</h2>
                             <div className="filtros">
                                 <label>
-                                    Umbral
+                                    {t.inicio.umbral}
                                     <input type="number" min={0} value={umbral}
                                            onChange={(e) => setUmbral(Number(e.target.value))}/>
                                 </label>
@@ -68,14 +69,14 @@ const Inicio = () => {
                         </div>
 
                         {stockBajo.length === 0
-                            ? <p className="texto-suave">Ningún producto activo tiene {umbral} unidades o menos.</p>
+                            ? <p className="texto-suave">{t.inicio.ningunoBajo(umbral)}</p>
                             : <div className="contenedor-tabla">
                                 <table className="tabla">
                                     <thead>
                                     <tr>
-                                        <th>Código</th>
-                                        <th>Producto</th>
-                                        <th className="numero">Stock</th>
+                                        <th>{t.comun.codigo}</th>
+                                        <th>{t.comun.producto}</th>
+                                        <th className="numero">{t.comun.stock}</th>
                                     </tr>
                                     </thead>
                                     <tbody>

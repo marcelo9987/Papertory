@@ -5,8 +5,10 @@ import { getInformeMovimientos } from "@/lib/api/informes";
 import { useCarga } from "@/lib/useCarga";
 import { Estado } from "@/components/Estado/Estado";
 import { TablaResumenMovimientos } from "@/components/Informes/TablaResumenMovimientos";
+import { useIdioma } from "@/context/IdiomaContext";
 
 export const InformeMovimientos = () => {
+    const { t } = useIdioma();
     const [desde, setDesde] = useState<string>("");
     const [hasta, setHasta] = useState<string>("");
     const { datos, cargando, error } = useCarga(() => getInformeMovimientos({
@@ -21,11 +23,11 @@ export const InformeMovimientos = () => {
         <>
             <div className="filtros">
                 <label>
-                    Desde
+                    {t.comun.desde}
                     <input type="date" value={desde} max={hasta || undefined} onChange={(e) => setDesde(e.target.value)}/>
                 </label>
                 <label>
-                    Hasta
+                    {t.comun.hasta}
                     <input type="date" value={hasta} min={desde || undefined} onChange={(e) => setHasta(e.target.value)}/>
                 </label>
             </div>

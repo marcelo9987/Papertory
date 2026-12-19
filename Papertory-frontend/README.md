@@ -53,17 +53,44 @@ src/
 │       └── usuarios/          #   "
 ├── components/                # Menu, ProductoForm, TablaMovimientos, Dialogo (ventana modal común), *Dialogo,
 │                              # MensajeError (errores con su gato de http.cat)...
-├── context/AuthContext.tsx    # Sesión: login, logout, rol
+├── context/
+│   ├── AuthContext.tsx        # Sesión: login, logout, rol
+│   └── IdiomaContext.tsx      # Idioma: useIdioma() -> { t, formatearNumero, cambiarIdioma }
+├── i18n/                      # Textos de la interfaz: es.ts (referencia), gl.ts, en.ts e index.ts
 ├── lib/
 │   ├── api/                   # Una función por endpoint del backend
 │   ├── sesion.ts              # Lectura/escritura de la sesión en localStorage
+│   ├── idioma.ts              # Idioma elegido en localStorage (o el del navegador)
 │   ├── errores.ts             # Traduce los ProblemDetail del backend a mensajes
-│   ├── formato.ts             # Fechas, números y nombres de los enumerados
+│   ├── formato.ts             # Fechas
 │   └── useCarga.ts            # Hook para cargar datos con estado de carga y error
 └── types/index.ts             # Tipos de los DTO del backend
 ```
 
+## Idiomas
+
+La interfaz está en castellano, gallego e inglés. Se elige en el menú (y en el login); la primera vez se usa el
+idioma del navegador si es uno de los tres, y si no, castellano. La elección se guarda en `localStorage`.
+
+Los textos están en `src/i18n/`, un fichero por idioma. `es.ts` es la referencia; `gl.ts` y `en.ts` tienen su
+tipo, así que **si a un idioma le falta un texto (o le sobra), el proyecto no compila**. En los componentes:
+
+```tsx
+const { t, formatearNumero } = useIdioma();
+
+<h1>{t.proveedores.titulo}</h1>
+setAviso(t.proveedores.creado(guardado.nombre));   // textos con datos: funciones
+```
+
+- **Añadir un texto**: ponerlo en `es.ts` y luego en `gl.ts` y `en.ts` (el compilador avisa de los que falten).
+- **Añadir un idioma**: copiar `en.ts`, traducirlo y registrarlo en `IDIOMAS` (`src/i18n/index.ts`).
+
+Lo que no se traduce: los datos (nombres de productos, eventos...), los mensajes de error del backend (llegan en
+castellano; el front ya envía `Accept-Language` para cuando el backend los traduzca) y los controles nativos del
+navegador (avisos de campo obligatorio, formato de `<input type="date">`), que van en el idioma del navegador.
+
 ## Pendiente
 
+- Traducir los mensajes de error del backend (`MessageSource` + `Accept-Language`).
 - Ficha del propio usuario y cambio de contraseña (`GET /api/usuarios/yo`).
 - Pruebas automáticas.

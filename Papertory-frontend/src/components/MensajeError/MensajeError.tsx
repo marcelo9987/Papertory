@@ -1,7 +1,8 @@
 'use client';
 
-import { ErrorApi } from "@/lib/errores";
+import { ErrorApi, textoError } from "@/lib/errores";
 import "./MensajeError.css";
+import { useIdioma } from "@/context/IdiomaContext";
 
 // Se pueden desactivar con PAPERTORY_GATOS_HTTP=false (ver next.config.ts)
 const GATOS_HTTP = process.env.PAPERTORY_GATOS_HTTP !== "false";
@@ -21,8 +22,9 @@ export const GatoHttp = ({ estado, ancho = 160 }: { estado: number, ancho?: numb
 // Mensaje de error de una petición a la API, con su gato si se conoce el código HTTP.
 // Para errores fuera de las ventanas modales (los diálogos muestran solo el texto).
 export const MensajeError = ({ error }: { error: ErrorApi | null }) => {
+    const { t } = useIdioma();
     if (!error) return null;
-    return <MensajeConGato mensaje={error.mensaje} estado={error.estado}/>;
+    return <MensajeConGato mensaje={textoError(error, t)} estado={error.estado}/>;
 };
 
 // Lo mismo para errores que detecta la propia interfaz, p. ej. un 403 si el rol no tiene permiso

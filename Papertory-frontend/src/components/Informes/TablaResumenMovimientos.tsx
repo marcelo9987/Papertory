@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { formatearNumero } from "@/lib/formato";
 import { MovimientosProducto, ResumenMovimientos } from "@/types";
+import { useIdioma } from "@/context/IdiomaContext";
 
 type Props = {
     productos: MovimientosProducto[];
@@ -10,8 +10,10 @@ type Props = {
 
 // Unidades por tipo de movimiento y producto; la usan los informes de período y de eventos
 export const TablaResumenMovimientos = ({ productos, totales, consumoTotal }: Props) => {
+    const { t, formatearNumero } = useIdioma();
+
     if (productos.length === 0) {
-        return <p className="texto-suave">No hay movimientos en este período.</p>;
+        return <p className="texto-suave">{t.informes.noMovimientos}</p>;
     }
 
     return (
@@ -19,13 +21,13 @@ export const TablaResumenMovimientos = ({ productos, totales, consumoTotal }: Pr
             <table className="tabla">
                 <thead>
                 <tr>
-                    <th>Producto</th>
-                    <th className="numero">Salidas</th>
-                    <th className="numero">Devoluciones</th>
-                    <th className="numero">Pérdidas</th>
-                    <th className="numero">Aj. entrada</th>
-                    <th className="numero">Aj. salida</th>
-                    <th className="numero">Consumo neto</th>
+                    <th>{t.comun.producto}</th>
+                    <th className="numero">{t.informes.salidas}</th>
+                    <th className="numero">{t.informes.devoluciones}</th>
+                    <th className="numero">{t.informes.perdidas}</th>
+                    <th className="numero">{t.informes.ajustesEntrada}</th>
+                    <th className="numero">{t.informes.ajustesSalida}</th>
+                    <th className="numero">{t.informes.consumoNeto}</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -43,7 +45,7 @@ export const TablaResumenMovimientos = ({ productos, totales, consumoTotal }: Pr
                 </tbody>
                 <tfoot>
                 <tr>
-                    <th>Total</th>
+                    <th>{t.comun.total}</th>
                     <th className="numero">{formatearNumero(totales.salidas)}</th>
                     <th className="numero">{formatearNumero(totales.devoluciones)}</th>
                     <th className="numero">{formatearNumero(totales.perdidas)}</th>

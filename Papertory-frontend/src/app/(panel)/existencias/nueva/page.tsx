@@ -12,10 +12,12 @@ import { useCarga } from "@/lib/useCarga";
 import { hoy } from "@/lib/formato";
 import { Estado } from "@/components/Estado/Estado";
 import { MensajeError } from "@/components/MensajeError/MensajeError";
+import { useIdioma } from "@/context/IdiomaContext";
 
 const FormularioRecepcion = () => {
     const router = useRouter();
     const { esAdmin } = useAuth();
+    const { t } = useIdioma();
     // Desde el detalle de un producto se llega con ?idProducto=N
     const parametros = useSearchParams();
 
@@ -67,11 +69,11 @@ const FormularioRecepcion = () => {
 
             {faltanDatos &&
                 <div className="mensaje mensaje-error">
-                    Antes de registrar una recepción tiene que existir al menos una localización y un proveedor.{" "}
+                    {t.recepcion.faltanDatos}{" "}
                     {esAdmin
-                        ? <>Puedes darlos de alta en <Link href="/localizaciones">Localizaciones</Link> y{" "}
-                            <Link href="/proveedores">Proveedores</Link>.</>
-                        : "Pide a un administrador que los dé de alta."}
+                        ? <>{t.recepcion.altaEn} <Link href="/localizaciones">{t.menu.localizaciones}</Link>{" "}
+                            {t.recepcion.y} <Link href="/proveedores">{t.menu.proveedores}</Link>.</>
+                        : t.recepcion.pideAdmin}
                 </div>
             }
 
@@ -81,10 +83,10 @@ const FormularioRecepcion = () => {
 
                     <div className="formulario">
                         <div className="campo">
-                            <label htmlFor="producto">Producto</label>
+                            <label htmlFor="producto">{t.comun.producto}</label>
                             <select id="producto" required value={idProducto}
                                     onChange={(e) => setIdProducto(e.target.value)}>
-                                <option value="">Selecciona un producto</option>
+                                <option value="">{t.recepcion.seleccionaProducto}</option>
                                 {productos.datos?.map((p) => (
                                     <option key={p.idProducto} value={p.idProducto}>{p.codigo} · {p.nombre}</option>
                                 ))}
@@ -92,10 +94,10 @@ const FormularioRecepcion = () => {
                             {errorDe("idProducto")}
                         </div>
                         <div className="campo">
-                            <label htmlFor="localizacion">Localización</label>
+                            <label htmlFor="localizacion">{t.comun.localizacion}</label>
                             <select id="localizacion" required value={idLocalizacion}
                                     onChange={(e) => setIdLocalizacion(e.target.value)}>
-                                <option value="">Selecciona una localización</option>
+                                <option value="">{t.recepcion.seleccionaLocalizacion}</option>
                                 {localizaciones.datos?.map((l) => (
                                     <option key={l.idLocalizacion} value={l.idLocalizacion}>{l.nombre}</option>
                                 ))}
@@ -103,10 +105,10 @@ const FormularioRecepcion = () => {
                             {errorDe("idLocalizacion")}
                         </div>
                         <div className="campo">
-                            <label htmlFor="proveedor">Proveedor</label>
+                            <label htmlFor="proveedor">{t.comun.proveedor}</label>
                             <select id="proveedor" required value={idProveedor}
                                     onChange={(e) => setIdProveedor(e.target.value)}>
-                                <option value="">Selecciona un proveedor</option>
+                                <option value="">{t.recepcion.seleccionaProveedor}</option>
                                 {proveedores.datos?.map((p) => (
                                     <option key={p.idProveedor} value={p.idProveedor}>{p.nombre}</option>
                                 ))}
@@ -114,31 +116,31 @@ const FormularioRecepcion = () => {
                             {errorDe("idProveedor")}
                         </div>
                         <div className="campo">
-                            <label htmlFor="cantidad">Cantidad recibida</label>
+                            <label htmlFor="cantidad">{t.recepcion.cantidadRecibida}</label>
                             <input id="cantidad" type="number" required min={1} step={1} value={cantidad}
                                    onChange={(e) => setCantidad(e.target.value)}/>
                             {errorDe("cantidadInicial")}
                         </div>
                         <div className="campo">
-                            <label htmlFor="fechaEntrada">Fecha de entrada</label>
+                            <label htmlFor="fechaEntrada">{t.existencias.fechaEntrada}</label>
                             <input id="fechaEntrada" type="date" max={hoy()} value={fechaEntrada}
                                    onChange={(e) => setFechaEntrada(e.target.value)}/>
                             {errorDe("fechaEntrada")}
                         </div>
                         <div className="campo">
-                            <label htmlFor="fechaApertura">Fecha de apertura (opcional)</label>
+                            <label htmlFor="fechaApertura">{t.recepcion.fechaAperturaOpcional}</label>
                             <input id="fechaApertura" type="date" min={fechaEntrada} max={hoy()} value={fechaApertura}
                                    onChange={(e) => setFechaApertura(e.target.value)}/>
-                            <small>Cuándo se abrió el paquete. Se puede indicar más tarde.</small>
+                            <small>{t.recepcion.ayudaApertura}</small>
                             {errorDe("fechaApertura")}
                         </div>
 
                         <div className="botones-formulario">
                             <button className="boton" type="submit" disabled={enviando || faltanDatos}>
-                                {enviando ? "Guardando..." : "Registrar recepción"}
+                                {enviando ? t.comun.guardando : t.recepcion.registrar}
                             </button>
                             <button className="boton-secundario" type="button" onClick={() => router.back()}>
-                                Cancelar
+                                {t.comun.cancelar}
                             </button>
                         </div>
                     </div>
@@ -149,20 +151,22 @@ const FormularioRecepcion = () => {
 };
 
 const NuevaExistencia = () => {
+    const { t } = useIdioma();
+
     useEffect(() => {
-        document.title = "Recepción de mercancía · Papertory";
-    }, []);
+        document.title = `${t.recepcion.titulo} · Papertory`;
+    }, [t]);
 
     return (
         <>
             <header className="cabecera-pagina">
                 <div>
-                    <h1>Recepción de mercancía</h1>
-                    <p>Da de alta un lote nuevo de un producto en una localización</p>
+                    <h1>{t.recepcion.titulo}</h1>
+                    <p>{t.recepcion.subtitulo}</p>
                 </div>
             </header>
             {/* useSearchParams necesita un Suspense alrededor para poder compilar la página */}
-            <Suspense fallback={<div className="mensaje">Cargando...</div>}>
+            <Suspense fallback={<div className="mensaje">{t.comun.cargando}</div>}>
                 <FormularioRecepcion/>
             </Suspense>
         </>

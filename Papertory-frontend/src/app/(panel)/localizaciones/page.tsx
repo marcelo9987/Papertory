@@ -9,12 +9,14 @@ import { Estado } from "@/components/Estado/Estado";
 import { LocalizacionDialogo } from "@/components/LocalizacionDialogo/LocalizacionDialogo";
 import { Localizacion } from "@/types";
 import { MensajeConGato, MensajeError } from "@/components/MensajeError/MensajeError";
+import { useIdioma } from "@/context/IdiomaContext";
 
 // Qué diálogo está abierto: ninguno, alta de localización o edición de una concreta
 type Dialogo = { tipo: "nuevo" } | { tipo: "editar", localizacion: Localizacion } | null;
 
 const Localizaciones = () => {
     const { esAdmin } = useAuth();
+    const { t } = useIdioma();
     const [busqueda, setBusqueda] = useState<string>("");
     const [dialogo, setDialogo] = useState<Dialogo>(null);
     const [aviso, setAviso] = useState<string | null>(null);
@@ -25,14 +27,14 @@ const Localizaciones = () => {
         useCarga(async () => (esAdmin ? getLocalizaciones() : []), [esAdmin]);
 
     useEffect(() => {
-        document.title = "Localizaciones · Papertory";
-    }, []);
+        document.title = `${t.localizaciones.titulo} · Papertory`;
+    }, [t]);
 
     if (!esAdmin) {
         return (
             <>
-                <header className="cabecera-pagina"><h1>Localizaciones</h1></header>
-                <MensajeConGato estado={403} mensaje="Solo un administrador puede gestionar localizaciones."/>
+                <header className="cabecera-pagina"><h1>{t.localizaciones.titulo}</h1></header>
+                <MensajeConGato estado={403} mensaje={t.localizaciones.soloAdmin}/>
             </>
         );
     }
@@ -41,21 +43,18 @@ const Localizaciones = () => {
         const editada = dialogo?.tipo === "editar";
         setDialogo(null);
         setErrorAccion(null);
-        setAviso(editada
-            ? `Se han guardado los cambios de "${guardada.nombre}".`
-            : `Se ha creado la localización "${guardada.nombre}".`);
+        setAviso(editada ? t.localizaciones.guardada(guardada.nombre) : t.localizaciones.creada(guardada.nombre));
         recargar();
     };
 
     const eliminar = async (localizacion: Localizacion) => {
-        if (!confirm(`¿Eliminar la localización "${localizacion.nombre}"?\n\n`
-            + "Solo se puede eliminar si nunca se ha guardado en ella ningún lote.")) return;
+        if (!confirm(t.localizaciones.confirmarEliminar(localizacion.nombre))) return;
         setOcupado(true);
         setErrorAccion(null);
         setAviso(null);
         try {
             await eliminarLocalizacion(localizacion.idLocalizacion);
-            setAviso(`Se ha eliminado la localización "${localizacion.nombre}".`);
+            setAviso(t.localizaciones.eliminada(localizacion.nombre));
             recargar();
         } catch (err) {
             setErrorAccion(leerError(err));
@@ -73,16 +72,16 @@ const Localizaciones = () => {
         <>
             <header className="cabecera-pagina">
                 <div>
-                    <h1>Localizaciones</h1>
-                    <p>Sitios físicos donde se guarda el material</p>
+                    <h1>{t.localizaciones.titulo}</h1>
+                    <p>{t.localizaciones.subtitulo}</p>
                 </div>
-                <button className="boton" onClick={() => setDialogo({ tipo: "nuevo" })}>Nueva localización</button>
+                <button className="boton" onClick={() => setDialogo({ tipo: "nuevo" })}>{t.localizaciones.nueva}</button>
             </header>
 
             <div className="filtros">
                 <label>
-                    Buscar
-                    <input placeholder="Nombre o descripción" value={busqueda}
+                    {t.comun.buscar}
+                    <input placeholder={t.localizaciones.buscarPlaceholder} value={busqueda}
                            onChange={(e) => setBusqueda(e.target.value)}/>
                 </label>
             </div>
@@ -96,15 +95,15 @@ const Localizaciones = () => {
                     {visibles.length === 0
                         ? <p className="texto-suave">
                             {localizaciones.length === 0
-                                ? "Todavía no hay localizaciones. Crea una para poder registrar recepciones de mercancía."
-                                : "No hay localizaciones que coincidan con la búsqueda."}
+                                ? t.localizaciones.ninguna
+                                : t.localizaciones.sinCoincidencias}
                         </p>
                         : <table className="tabla">
                             <thead>
                             <tr>
-                                <th>Nombre</th>
-                                <th>Descripción</th>
-                                <th className="numero">Acciones</th>
+                                <th>{t.comun.nombre}</th>
+                                <th>{t.comun.descripcion}</th>
+                                <th className="numero">{t.comun.acciones}</th>
                             </tr>
                             </thead>
                             <tbody>
@@ -116,11 +115,11 @@ const Localizaciones = () => {
                                         <div className="acciones acciones-fila">
                                             <button className="boton-secundario boton-pequeno"
                                                     onClick={() => setDialogo({ tipo: "editar", localizacion })}>
-                                                Editar
+                                                {t.comun.editar}
                                             </button>
                                             <button className="boton-peligro boton-pequeno" disabled={ocupado}
                                                     onClick={() => eliminar(localizacion)}>
-                                                Eliminar
+                                                {t.comun.eliminar}
                                             </button>
                                         </div>
                                     </td>

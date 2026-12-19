@@ -5,27 +5,35 @@ import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { FiltroProductos, getProductos } from "@/lib/api/productos";
 import { useCarga } from "@/lib/useCarga";
-import { NOMBRE_TIPO_PRODUCTO } from "@/lib/formato";
 import { Estado } from "@/components/Estado/Estado";
+import { useIdioma } from "@/context/IdiomaContext";
 
 // El backend solo acepta un filtro a la vez, por eso es un único desplegable
-const FILTROS: Record<string, { texto: string, filtro: FiltroProductos }> = {
-    todos: { texto: "Todos", filtro: {} },
-    activos: { texto: "Solo activos", filtro: { soloActivos: true } },
-    material: { texto: "Material promocional", filtro: { tipo: "MATERIAL_PROMOCIONAL" } },
-    merchandising: { texto: "Merchandising", filtro: { tipo: "MERCHANDISING" } },
+const FILTROS: Record<string, FiltroProductos> = {
+    todos: {},
+    activos: { soloActivos: true },
+    material: { tipo: "MATERIAL_PROMOCIONAL" },
+    merchandising: { tipo: "MERCHANDISING" },
 };
 
 const Productos = () => {
     const { esAdmin } = useAuth();
+    const { t } = useIdioma();
     const [filtro, setFiltro] = useState<string>("todos");
     const [busqueda, setBusqueda] = useState<string>("");
     const { datos: productos, cargando, error } =
-        useCarga(() => getProductos(FILTROS[filtro].filtro), [filtro]);
+        useCarga(() => getProductos(FILTROS[filtro]), [filtro]);
 
     useEffect(() => {
-        document.title = "Productos · Papertory";
-    }, []);
+        document.title = `${t.productos.titulo} · Papertory`;
+    }, [t]);
+
+    const textoFiltro: Record<string, string> = {
+        todos: t.comun.todos,
+        activos: t.productos.soloActivos,
+        material: t.enums.tipoProducto.MATERIAL_PROMOCIONAL,
+        merchandising: t.enums.tipoProducto.MERCHANDISING,
+    };
 
     const texto = busqueda.trim().toLowerCase();
     const visibles = (productos ?? []).filter((producto) =>
@@ -35,24 +43,24 @@ const Productos = () => {
         <>
             <header className="cabecera-pagina">
                 <div>
-                    <h1>Productos</h1>
-                    <p>Catálogo de material promocional y merchandising</p>
+                    <h1>{t.productos.titulo}</h1>
+                    <p>{t.productos.subtitulo}</p>
                 </div>
-                {esAdmin && <Link href="/productos/nuevo" className="boton">Nuevo producto</Link>}
+                {esAdmin && <Link href="/productos/nuevo" className="boton">{t.productos.nuevo}</Link>}
             </header>
 
             <div className="filtros">
                 <label>
-                    Mostrar
+                    {t.comun.mostrar}
                     <select value={filtro} onChange={(e) => setFiltro(e.target.value)}>
-                        {Object.entries(FILTROS).map(([clave, opcion]) => (
-                            <option key={clave} value={clave}>{opcion.texto}</option>
+                        {Object.keys(FILTROS).map((clave) => (
+                            <option key={clave} value={clave}>{textoFiltro[clave]}</option>
                         ))}
                     </select>
                 </label>
                 <label>
-                    Buscar
-                    <input placeholder="Nombre o código" value={busqueda}
+                    {t.comun.buscar}
+                    <input placeholder={t.productos.buscarPlaceholder} value={busqueda}
                            onChange={(e) => setBusqueda(e.target.value)}/>
                 </label>
             </div>
@@ -62,14 +70,14 @@ const Productos = () => {
             {productos &&
                 <div className="tarjeta contenedor-tabla">
                     {visibles.length === 0
-                        ? <p className="texto-suave">No hay productos que mostrar.</p>
+                        ? <p className="texto-suave">{t.productos.vacio}</p>
                         : <table className="tabla">
                             <thead>
                             <tr>
-                                <th>Código</th>
-                                <th>Nombre</th>
-                                <th>Tipo</th>
-                                <th>Estado</th>
+                                <th>{t.comun.codigo}</th>
+                                <th>{t.comun.nombre}</th>
+                                <th>{t.comun.tipo}</th>
+                                <th>{t.comun.estado}</th>
                             </tr>
                             </thead>
                             <tbody>
@@ -79,11 +87,11 @@ const Productos = () => {
                                     <td>
                                         <Link href={`/productos/${producto.idProducto}`}>{producto.nombre}</Link>
                                     </td>
-                                    <td>{NOMBRE_TIPO_PRODUCTO[producto.tipoProducto]}</td>
+                                    <td>{t.enums.tipoProducto[producto.tipoProducto]}</td>
                                     <td>
                                         {producto.activo
-                                            ? <span className="insignia insignia-exito">Activo</span>
-                                            : <span className="insignia insignia-neutra">Inactivo</span>}
+                                            ? <span className="insignia insignia-exito">{t.comun.activo}</span>
+                                            : <span className="insignia insignia-neutra">{t.comun.inactivo}</span>}
                                     </td>
                                 </tr>
                             ))}

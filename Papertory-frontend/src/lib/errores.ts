@@ -1,4 +1,5 @@
 import axios from "axios";
+import { Textos } from "@/i18n";
 
 // El backend devuelve los errores como ProblemDetail (RFC 9457):
 // { title, status, detail, errores?: { campo: mensaje } }
@@ -10,7 +11,10 @@ type ProblemDetail = {
 };
 
 export type ErrorApi = {
+    // Texto del backend (en castellano mientras el backend no se traduzca)
     mensaje: string;
+    // Errores que genera el propio front: se muestran con t.errores[clave] en el idioma actual
+    clave?: keyof Textos["errores"];
     // Código HTTP de la respuesta (502 si no contesta el backend); sin él, el error es del navegador
     estado?: number;
     // Errores de validación por campo (solo en respuestas 400 de @Valid)
@@ -24,7 +28,8 @@ export const leerError = (error: unknown): ErrorApi => {
         const tipo = String(error.response?.headers["content-type"] ?? "");
         if (!error.response || !tipo.includes("json")) {
             return {
-                mensaje: "No se puede conectar con el servidor. ¿Está arrancado el backend en el puerto 8080?",
+                mensaje: "No se puede conectar con el servidor",
+                clave: "sinConexion",
                 // 502 Bad Gateway: el proxy de Next no consigue hablar con el backend
                 estado: 502,
                 campos: {},
@@ -37,5 +42,8 @@ export const leerError = (error: unknown): ErrorApi => {
             campos: problema?.errores ?? {},
         };
     }
-    return { mensaje: "Se ha producido un error inesperado", campos: {} };
+    return { mensaje: "Error inesperado", clave: "inesperado", campos: {} };
 };
+
+// Texto que se muestra de un error: el traducido si lo generó el front, o el del backend
+export const textoError = (error: ErrorApi, t: Textos) => (error.clave ? t.errores[error.clave] : error.mensaje);

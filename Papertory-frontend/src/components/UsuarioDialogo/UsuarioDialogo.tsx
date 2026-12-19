@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { actualizarUsuario, crearUsuario } from "@/lib/api/usuarios";
 import { ErrorApi, leerError } from "@/lib/errores";
-import { NOMBRE_ROL } from "@/lib/formato";
 import { Dialogo, ErrorCampo } from "@/components/Dialogo/Dialogo";
 import { RolUsuario, Usuario } from "@/types";
+import { useIdioma } from "@/context/IdiomaContext";
 
 type Props = {
     // Si se pasa, el diálogo edita ese usuario; si no, crea uno nuevo
@@ -25,6 +25,7 @@ const bytesUtf8 = (texto: string) => new TextEncoder().encode(texto).length;
 // Ventana modal para crear o editar un usuario
 export const UsuarioDialogo = ({ usuario, esPropio = false, onCerrar, onGuardado }: Props) => {
     const editando = usuario !== undefined;
+    const { t } = useIdioma();
 
     const [nombre, setNombre] = useState<string>(usuario?.nombre ?? "");
     const [correo, setCorreo] = useState<string>(usuario?.correo ?? "");
@@ -38,15 +39,11 @@ export const UsuarioDialogo = ({ usuario, esPropio = false, onCerrar, onGuardado
 
     const guardar = async () => {
         if (bytesUtf8(contrasena) > MAXIMO_BYTES) {
-            setError({
-                mensaje: `La contraseña es demasiado larga: como máximo ${MAXIMO_BYTES} caracteres, `
-                    + "y menos si lleva tildes, ñ u otros símbolos especiales",
-                campos: {},
-            });
+            setError({ mensaje: t.usuarios.contrasenaLarga(MAXIMO_BYTES), campos: {} });
             return;
         }
         if (contrasena !== repetida) {
-            setError({ mensaje: "Las contraseñas no coinciden", campos: {} });
+            setError({ mensaje: t.usuarios.noCoinciden, campos: {} });
             return;
         }
         setEnviando(true);
@@ -68,29 +65,29 @@ export const UsuarioDialogo = ({ usuario, esPropio = false, onCerrar, onGuardado
     const errorDe = (campo: string) => <ErrorCampo error={error} campo={campo}/>;
 
     return (
-        <Dialogo titulo={editando ? "Editar usuario" : "Nuevo usuario"}
+        <Dialogo titulo={editando ? t.usuarios.tituloEditar : t.usuarios.tituloNuevo}
                  error={error} enviando={enviando}
-                 textoGuardar={editando ? "Guardar cambios" : "Crear usuario"}
+                 textoGuardar={editando ? t.comun.guardarCambios : t.usuarios.crear}
                  onGuardar={guardar} onCerrar={onCerrar}>
             <div className="campo campo-ancho">
-                <label htmlFor="nombre">Nombre</label>
+                <label htmlFor="nombre">{t.comun.nombre}</label>
                 <input id="nombre" required maxLength={100} value={nombre}
                        onChange={(e) => setNombre(e.target.value)}/>
                 {errorDe("nombre")}
             </div>
             <div className="campo campo-ancho">
-                <label htmlFor="correo">Correo</label>
+                <label htmlFor="correo">{t.usuarios.correo}</label>
                 <input id="correo" type="email" required maxLength={254} value={correo}
                        onChange={(e) => setCorreo(e.target.value)}/>
                 {errorDe("correo")}
                 {esPropio && correo.trim().toLowerCase() !== usuario?.correo &&
-                    <small>Al cambiar tu correo tendrás que volver a iniciar sesión.</small>}
+                    <small>{t.usuarios.avisoCambioCorreo}</small>}
             </div>
             <div className="campo">
-                <label htmlFor="rol">Rol</label>
+                <label htmlFor="rol">{t.usuarios.rol}</label>
                 <select id="rol" value={rol} disabled={esPropio}
                         onChange={(e) => setRol(e.target.value as RolUsuario)}>
-                    {Object.entries(NOMBRE_ROL).map(([valor, nombreRol]) => (
+                    {Object.entries(t.enums.rol).map(([valor, nombreRol]) => (
                         <option key={valor} value={valor}>{nombreRol}</option>
                     ))}
                 </select>
@@ -98,33 +95,33 @@ export const UsuarioDialogo = ({ usuario, esPropio = false, onCerrar, onGuardado
             </div>
             {editando &&
                 <div className="campo">
-                    <label htmlFor="activo">Estado</label>
+                    <label htmlFor="activo">{t.comun.estado}</label>
                     <select id="activo" value={activo ? "si" : "no"} disabled={esPropio}
                             onChange={(e) => setActivo(e.target.value === "si")}>
-                        <option value="si">Activo</option>
-                        <option value="no">Inactivo (no puede iniciar sesión)</option>
+                        <option value="si">{t.comun.activo}</option>
+                        <option value="no">{t.usuarios.inactivoNoEntra}</option>
                     </select>
                 </div>
             }
             {esPropio &&
                 <small className="campo-ancho texto-suave">
-                    No puedes cambiar tu propio rol ni desactivar tu cuenta.
+                    {t.usuarios.noCambiarPropio}
                 </small>
             }
 
             <div className="campo">
-                <label htmlFor="contrasena">{editando ? "Nueva contraseña" : "Contraseña"}</label>
+                <label htmlFor="contrasena">{editando ? t.usuarios.nuevaContrasena : t.usuarios.contrasena}</label>
                 <input id="contrasena" type="password" autoComplete="new-password"
                        required={!editando} minLength={MINIMO_CARACTERES} maxLength={MAXIMO_BYTES} value={contrasena}
                        onChange={(e) => setContrasena(e.target.value)}/>
                 {errorDe(editando ? "nuevaContrasena" : "contrasena")}
                 <small>
-                    {editando && "Déjala en blanco para no cambiarla. "}
-                    Entre {MINIMO_CARACTERES} y {MAXIMO_BYTES} caracteres.
+                    {editando && `${t.usuarios.dejarEnBlanco} `}
+                    {t.usuarios.limitesContrasena(MINIMO_CARACTERES, MAXIMO_BYTES)}
                 </small>
             </div>
             <div className="campo">
-                <label htmlFor="repetida">Repetir contraseña</label>
+                <label htmlFor="repetida">{t.usuarios.repetirContrasena}</label>
                 <input id="repetida" type="password" autoComplete="new-password"
                        required={!editando || contrasena !== ""} value={repetida}
                        onChange={(e) => setRepetida(e.target.value)}/>

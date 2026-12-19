@@ -3,16 +3,17 @@
 import Link from "next/link";
 import { getInformeLocalizaciones } from "@/lib/api/informes";
 import { useCarga } from "@/lib/useCarga";
-import { formatearNumero } from "@/lib/formato";
 import { Estado } from "@/components/Estado/Estado";
+import { useIdioma } from "@/context/IdiomaContext";
 
 export const InformeLocalizaciones = () => {
+    const { t, formatearNumero } = useIdioma();
     const { datos, cargando, error } = useCarga(() => getInformeLocalizaciones());
 
     return (
         <>
             <Estado cargando={cargando} error={error}/>
-            {datos?.length === 0 && <p className="texto-suave">No hay localizaciones.</p>}
+            {datos?.length === 0 && <p className="texto-suave">{t.informes.noLocalizaciones}</p>}
             {datos?.map((l) => (
                 <section key={l.idLocalizacion} className="tarjeta">
                     <div className="cabecera-pagina">
@@ -20,17 +21,17 @@ export const InformeLocalizaciones = () => {
                             <h2>{l.nombre}</h2>
                             <p>{l.descripcion}</p>
                         </div>
-                        <span className="insignia">{formatearNumero(l.totalUnidades)} uds.</span>
+                        <span className="insignia">{t.comun.uds(l.totalUnidades)}</span>
                     </div>
                     {l.productos.length === 0
-                        ? <p className="texto-suave">Vacía.</p>
+                        ? <p className="texto-suave">{t.informes.vacia}</p>
                         : <div className="contenedor-tabla">
                             <table className="tabla">
                                 <thead>
                                 <tr>
-                                    <th>Producto</th>
-                                    <th className="numero">Lotes</th>
-                                    <th className="numero">Cantidad</th>
+                                    <th>{t.comun.producto}</th>
+                                    <th className="numero">{t.informes.lotes}</th>
+                                    <th className="numero">{t.comun.cantidad}</th>
                                 </tr>
                                 </thead>
                                 <tbody>

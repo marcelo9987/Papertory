@@ -7,14 +7,16 @@ import { useAuth } from "@/context/AuthContext";
 import { cambiarActivo, eliminarProducto, getExistenciasProducto, getProducto } from "@/lib/api/productos";
 import { ErrorApi, leerError } from "@/lib/errores";
 import { useCarga } from "@/lib/useCarga";
-import { formatearFecha, formatearNumero, NOMBRE_COLOR, NOMBRE_TIPO_PRODUCTO } from "@/lib/formato";
+import { formatearFecha } from "@/lib/formato";
 import { Estado } from "@/components/Estado/Estado";
 import { MensajeError } from "@/components/MensajeError/MensajeError";
+import { useIdioma } from "@/context/IdiomaContext";
 
 const DetalleProducto = () => {
     const { id } = useParams<{ id: string }>();
     const router = useRouter();
     const { esAdmin } = useAuth();
+    const { t, formatearNumero } = useIdioma();
 
     const producto = useCarga(() => getProducto(Number(id)), [id]);
     const existencias = useCarga(() => getExistenciasProducto(Number(id)), [id]);
@@ -42,7 +44,7 @@ const DetalleProducto = () => {
 
     const eliminar = async () => {
         if (!producto.datos) return;
-        if (!confirm(`¿Eliminar el producto "${producto.datos.nombre}"? Esta acción no se puede deshacer.`)) return;
+        if (!confirm(t.productos.confirmarEliminar(producto.datos.nombre))) return;
         setOcupado(true);
         setErrorAccion(null);
         try {
@@ -68,19 +70,19 @@ const DetalleProducto = () => {
                         <div>
                             <h1>{p.nombre}</h1>
                             <p>
-                                {p.codigo} · {NOMBRE_TIPO_PRODUCTO[p.tipoProducto]} ·{" "}
+                                {p.codigo} · {t.enums.tipoProducto[p.tipoProducto]} ·{" "}
                                 {p.activo
-                                    ? <span className="insignia insignia-exito">Activo</span>
-                                    : <span className="insignia insignia-neutra">Inactivo</span>}
+                                    ? <span className="insignia insignia-exito">{t.comun.activo}</span>
+                                    : <span className="insignia insignia-neutra">{t.comun.inactivo}</span>}
                             </p>
                         </div>
                         {esAdmin &&
                             <div className="acciones">
-                                <Link href={`/productos/${p.idProducto}/editar`} className="boton-secundario">Editar</Link>
+                                <Link href={`/productos/${p.idProducto}/editar`} className="boton-secundario">{t.comun.editar}</Link>
                                 <button className="boton-secundario" onClick={alternarActivo} disabled={ocupado}>
-                                    {p.activo ? "Desactivar" : "Activar"}
+                                    {p.activo ? t.productos.desactivar : t.productos.activar}
                                 </button>
-                                <button className="boton-peligro" onClick={eliminar} disabled={ocupado}>Eliminar</button>
+                                <button className="boton-peligro" onClick={eliminar} disabled={ocupado}>{t.comun.eliminar}</button>
                             </div>
                         }
                     </header>
@@ -88,48 +90,48 @@ const DetalleProducto = () => {
                     <MensajeError error={errorAccion}/>
 
                     <section className="tarjeta">
-                        <h2>Datos</h2>
+                        <h2>{t.productos.datos}</h2>
                         <dl className="ficha">
                             <div className="campo-ancho">
-                                <dt>Descripción</dt>
+                                <dt>{t.comun.descripcion}</dt>
                                 <dd>{p.descripcion}</dd>
                             </div>
                             {p.tipoProducto === "MATERIAL_PROMOCIONAL"
                                 ? <>
-                                    <div><dt>Tipo de material</dt><dd>{p.tipoMaterial}</dd></div>
-                                    <div><dt>Medidas</dt><dd>{p.ancho} × {p.alto} mm</dd></div>
+                                    <div><dt>{t.productos.tipoMaterial}</dt><dd>{p.tipoMaterial}</dd></div>
+                                    <div><dt>{t.productos.medidas}</dt><dd>{formatearNumero(p.ancho)} × {formatearNumero(p.alto)} mm</dd></div>
                                 </>
                                 : <>
-                                    <div><dt>Talla</dt><dd>{p.talla ?? "—"}</dd></div>
-                                    <div><dt>Color</dt><dd>{p.color ? NOMBRE_COLOR[p.color] : "—"}</dd></div>
-                                    <div><dt>Precio</dt><dd>{p.precio} €</dd></div>
-                                    <div><dt>IVA</dt><dd>{p.iva} %</dd></div>
+                                    <div><dt>{t.productos.talla}</dt><dd>{p.talla ?? "—"}</dd></div>
+                                    <div><dt>{t.productos.color}</dt><dd>{p.color ? t.enums.color[p.color] : "—"}</dd></div>
+                                    <div><dt>{t.productos.precio}</dt><dd>{formatearNumero(p.precio)} €</dd></div>
+                                    <div><dt>{t.productos.iva}</dt><dd>{formatearNumero(p.iva)} %</dd></div>
                                 </>
                             }
-                            <div><dt>Stock total</dt><dd>{formatearNumero(stockTotal)} uds.</dd></div>
+                            <div><dt>{t.productos.stockTotal}</dt><dd>{t.comun.uds(stockTotal)}</dd></div>
                         </dl>
                     </section>
 
                     <section className="tarjeta">
                         <div className="cabecera-pagina">
-                            <h2>Existencias (lotes)</h2>
+                            <h2>{t.productos.existencias}</h2>
                             <Link href={`/existencias/nueva?idProducto=${p.idProducto}`} className="boton boton-pequeno">
-                                Registrar recepción
+                                {t.productos.registrarRecepcion}
                             </Link>
                         </div>
                         <Estado cargando={existencias.cargando} error={existencias.error}/>
                         {existencias.datos && (existencias.datos.length === 0
-                            ? <p className="texto-suave">Este producto todavía no tiene existencias.</p>
+                            ? <p className="texto-suave">{t.productos.sinExistencias}</p>
                             : <div className="contenedor-tabla">
                                 <table className="tabla">
                                     <thead>
                                     <tr>
-                                        <th>Lote</th>
-                                        <th>Localización</th>
-                                        <th>Proveedor</th>
-                                        <th>Entrada</th>
-                                        <th className="numero">Inicial</th>
-                                        <th className="numero">Actual</th>
+                                        <th>{t.comun.lote}</th>
+                                        <th>{t.comun.localizacion}</th>
+                                        <th>{t.comun.proveedor}</th>
+                                        <th>{t.existencias.entrada}</th>
+                                        <th className="numero">{t.existencias.inicial}</th>
+                                        <th className="numero">{t.existencias.actual}</th>
                                     </tr>
                                     </thead>
                                     <tbody>

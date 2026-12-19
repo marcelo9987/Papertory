@@ -6,34 +6,29 @@ import { InformeLocalizaciones } from "@/components/Informes/InformeLocalizacion
 import { InformeMovimientos } from "@/components/Informes/InformeMovimientos";
 import { InformeEventos } from "@/components/Informes/InformeEventos";
 import "./page.css";
+import { useIdioma } from "@/context/IdiomaContext";
 
-const PESTANAS = {
-    stock: "Stock por producto",
-    localizaciones: "Por localización",
-    movimientos: "Movimientos por período",
-    eventos: "Consumo por evento",
-};
-
-type Pestana = keyof typeof PESTANAS;
+type Pestana = "stock" | "localizaciones" | "movimientos" | "eventos";
 
 const Informes = () => {
     const [pestana, setPestana] = useState<Pestana>("stock");
+    const { t } = useIdioma();
 
     useEffect(() => {
-        document.title = "Informes · Papertory";
-    }, []);
+        document.title = `${t.informes.titulo} · Papertory`;
+    }, [t]);
 
     return (
         <>
             <header className="cabecera-pagina">
                 <div>
-                    <h1>Informes</h1>
-                    <p>Calculados en el momento a partir de las existencias y los movimientos</p>
+                    <h1>{t.informes.titulo}</h1>
+                    <p>{t.informes.subtitulo}</p>
                 </div>
             </header>
 
             <nav className="pestanas">
-                {Object.entries(PESTANAS).map(([clave, texto]) => (
+                {Object.entries(t.informes.pestanas).map(([clave, texto]) => (
                     <button key={clave} className={pestana === clave ? "activa" : ""}
                             onClick={() => setPestana(clave as Pestana)}>
                         {texto}

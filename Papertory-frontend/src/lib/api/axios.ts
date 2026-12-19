@@ -1,5 +1,6 @@
 import axios from "axios";
 import { borrarSesion, leerSesion } from "@/lib/sesion";
+import { leerIdioma } from "@/lib/idioma";
 
 // Las rutas /api/* las reenvía Next al backend (ver next.config.ts).
 export const api = axios.create({
@@ -7,12 +8,14 @@ export const api = axios.create({
     timeout: 10000,
 });
 
-// Añade el token JWT a cada petición
+// Añade el token JWT y el idioma de la interfaz a cada petición
+// (el backend todavía no traduce sus mensajes, pero así ya le llega el idioma)
 api.interceptors.request.use((config) => {
     const sesion = leerSesion();
     if (sesion) {
         config.headers.Authorization = `Bearer ${sesion.token}`;
     }
+    config.headers["Accept-Language"] = leerIdioma();
     return config;
 });
 

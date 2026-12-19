@@ -1,8 +1,9 @@
 'use client';
 
 import { FormEvent, ReactNode, useEffect, useRef } from "react";
-import { ErrorApi } from "@/lib/errores";
+import { ErrorApi, textoError } from "@/lib/errores";
 import "./Dialogo.css";
+import { useIdioma } from "@/context/IdiomaContext";
 
 type Props = {
     titulo: string;
@@ -22,6 +23,7 @@ type Props = {
 // y avisan al padre con onCerrar.
 export const Dialogo = ({ titulo, error, enviando, textoGuardar, onGuardar, onCerrar, children }: Props) => {
     const dialogo = useRef<HTMLDialogElement>(null);
+    const { t } = useIdioma();
 
     // showModal() pone el foco en el primer elemento enfocable (la ×) y anula el autoFocus de React,
     // así que después se lleva el foco al primer campo del formulario
@@ -40,20 +42,20 @@ export const Dialogo = ({ titulo, error, enviando, textoGuardar, onGuardar, onCe
             <form onSubmit={enviar}>
                 <header className="dialogo-cabecera">
                     <h2 id="titulo-dialogo">{titulo}</h2>
-                    <button type="button" className="dialogo-cerrar" aria-label="Cerrar"
+                    <button type="button" className="dialogo-cerrar" aria-label={t.comun.cerrar}
                             onClick={() => dialogo.current?.close()}>×</button>
                 </header>
 
-                {error && <div className="mensaje mensaje-error">{error.mensaje}</div>}
+                {error && <div className="mensaje mensaje-error">{textoError(error, t)}</div>}
 
                 <div className="formulario">
                     {children}
 
                     <div className="botones-formulario dialogo-botones">
                         <button type="button" className="boton-secundario"
-                                onClick={() => dialogo.current?.close()}>Cancelar</button>
+                                onClick={() => dialogo.current?.close()}>{t.comun.cancelar}</button>
                         <button type="submit" className="boton" disabled={enviando}>
-                            {enviando ? "Guardando..." : textoGuardar}
+                            {enviando ? t.comun.guardando : textoGuardar}
                         </button>
                     </div>
                 </div>

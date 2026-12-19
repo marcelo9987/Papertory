@@ -3,14 +3,16 @@ import { Geist } from "next/font/google";
 import React from "react";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
+import { IdiomaProvider } from "@/context/IdiomaContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
 });
 
+// Sin "title": cada pantalla pone el suyo con document.title en el idioma elegido.
+// Si aquí hubiera uno, Next lo vuelve a insertar en <head> después y tapa el de la pantalla.
 export const metadata: Metadata = {
-  title: "Papertory",
   description: "Gestión de inventario de material promocional y merchandising",
 };
 
@@ -22,9 +24,11 @@ export default function RootLayout({
   return (
     <html lang="es" className={geistSans.variable}>
       <body>
-        <AuthProvider>
-          {children}
-        </AuthProvider>
+        <IdiomaProvider>
+          <AuthProvider>
+            {children}
+          </AuthProvider>
+        </IdiomaProvider>
       </body>
     </html>
   );

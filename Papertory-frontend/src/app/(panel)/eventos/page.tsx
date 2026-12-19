@@ -10,6 +10,7 @@ import { Estado } from "@/components/Estado/Estado";
 import { EventoDialogo } from "@/components/EventoDialogo/EventoDialogo";
 import { Evento } from "@/types";
 import { MensajeConGato, MensajeError } from "@/components/MensajeError/MensajeError";
+import { useIdioma } from "@/context/IdiomaContext";
 
 // Qué diálogo está abierto: ninguno, alta de evento o edición de uno concreto
 type Dialogo = { tipo: "nuevo" } | { tipo: "editar", evento: Evento } | null;
@@ -18,6 +19,7 @@ type Periodo = "todos" | "proximos" | "pasados";
 
 const Eventos = () => {
     const { esAdmin } = useAuth();
+    const { t } = useIdioma();
     const [periodo, setPeriodo] = useState<Periodo>("todos");
     const [busqueda, setBusqueda] = useState<string>("");
     const [dialogo, setDialogo] = useState<Dialogo>(null);
@@ -29,14 +31,14 @@ const Eventos = () => {
         useCarga(async () => (esAdmin ? getEventos() : []), [esAdmin]);
 
     useEffect(() => {
-        document.title = "Eventos · Papertory";
-    }, []);
+        document.title = `${t.eventos.titulo} · Papertory`;
+    }, [t]);
 
     if (!esAdmin) {
         return (
             <>
-                <header className="cabecera-pagina"><h1>Eventos</h1></header>
-                <MensajeConGato estado={403} mensaje="Solo un administrador puede gestionar eventos."/>
+                <header className="cabecera-pagina"><h1>{t.eventos.titulo}</h1></header>
+                <MensajeConGato estado={403} mensaje={t.eventos.soloAdmin}/>
             </>
         );
     }
@@ -45,21 +47,18 @@ const Eventos = () => {
         const editado = dialogo?.tipo === "editar";
         setDialogo(null);
         setErrorAccion(null);
-        setAviso(editado
-            ? `Se han guardado los cambios de "${guardado.nombre}".`
-            : `Se ha creado el evento "${guardado.nombre}".`);
+        setAviso(editado ? t.eventos.guardado(guardado.nombre) : t.eventos.creado(guardado.nombre));
         recargar();
     };
 
     const eliminar = async (evento: Evento) => {
-        if (!confirm(`¿Eliminar el evento "${evento.nombre}"?\n\n`
-            + "Solo se puede eliminar si no tiene movimientos asociados.")) return;
+        if (!confirm(t.eventos.confirmarEliminar(evento.nombre))) return;
         setOcupado(true);
         setErrorAccion(null);
         setAviso(null);
         try {
             await eliminarEvento(evento.idEvento);
-            setAviso(`Se ha eliminado el evento "${evento.nombre}".`);
+            setAviso(t.eventos.eliminado(evento.nombre));
             recargar();
         } catch (err) {
             setErrorAccion(leerError(err));
@@ -79,33 +78,33 @@ const Eventos = () => {
     if (periodo === "proximos") visibles.reverse();
 
     const insigniaFecha = (fecha: string) => {
-        if (fecha === fechaHoy) return <span className="insignia insignia-aviso">Hoy</span>;
-        if (fecha > fechaHoy) return <span className="insignia insignia-exito">Próximo</span>;
-        return <span className="insignia insignia-neutra">Pasado</span>;
+        if (fecha === fechaHoy) return <span className="insignia insignia-aviso">{t.eventos.hoy}</span>;
+        if (fecha > fechaHoy) return <span className="insignia insignia-exito">{t.eventos.proximo}</span>;
+        return <span className="insignia insignia-neutra">{t.eventos.pasado}</span>;
     };
 
     return (
         <>
             <header className="cabecera-pagina">
                 <div>
-                    <h1>Eventos</h1>
-                    <p>Ferias, congresos y otros actos a los que se asocian las salidas de material</p>
+                    <h1>{t.eventos.titulo}</h1>
+                    <p>{t.eventos.subtitulo}</p>
                 </div>
-                <button className="boton" onClick={() => setDialogo({ tipo: "nuevo" })}>Nuevo evento</button>
+                <button className="boton" onClick={() => setDialogo({ tipo: "nuevo" })}>{t.eventos.nuevo}</button>
             </header>
 
             <div className="filtros">
                 <label>
-                    Mostrar
+                    {t.comun.mostrar}
                     <select value={periodo} onChange={(e) => setPeriodo(e.target.value as Periodo)}>
-                        <option value="todos">Todos</option>
-                        <option value="proximos">Próximos (desde hoy)</option>
-                        <option value="pasados">Pasados</option>
+                        <option value="todos">{t.comun.todos}</option>
+                        <option value="proximos">{t.eventos.proximos}</option>
+                        <option value="pasados">{t.eventos.pasados}</option>
                     </select>
                 </label>
                 <label>
-                    Buscar
-                    <input placeholder="Nombre" value={busqueda}
+                    {t.comun.buscar}
+                    <input placeholder={t.comun.nombre} value={busqueda}
                            onChange={(e) => setBusqueda(e.target.value)}/>
                 </label>
             </div>
@@ -118,15 +117,15 @@ const Eventos = () => {
                 <div className="tarjeta contenedor-tabla">
                     {visibles.length === 0
                         ? <p className="texto-suave">
-                            {eventos.length === 0 ? "Todavía no hay eventos." : "No hay eventos que mostrar."}
+                            {eventos.length === 0 ? t.eventos.ninguno : t.eventos.vacio}
                         </p>
                         : <table className="tabla">
                             <thead>
                             <tr>
-                                <th>Nombre</th>
-                                <th>Fecha</th>
+                                <th>{t.comun.nombre}</th>
+                                <th>{t.comun.fecha}</th>
                                 <th></th>
-                                <th className="numero">Acciones</th>
+                                <th className="numero">{t.comun.acciones}</th>
                             </tr>
                             </thead>
                             <tbody>
@@ -139,11 +138,11 @@ const Eventos = () => {
                                         <div className="acciones acciones-fila">
                                             <button className="boton-secundario boton-pequeno"
                                                     onClick={() => setDialogo({ tipo: "editar", evento })}>
-                                                Editar
+                                                {t.comun.editar}
                                             </button>
                                             <button className="boton-peligro boton-pequeno" disabled={ocupado}
                                                     onClick={() => eliminar(evento)}>
-                                                Eliminar
+                                                {t.comun.eliminar}
                                             </button>
                                         </div>
                                     </td>

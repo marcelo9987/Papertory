@@ -9,9 +9,9 @@ import {
     crearMerchandising,
 } from "@/lib/api/productos";
 import { ErrorApi, leerError } from "@/lib/errores";
-import { NOMBRE_COLOR, NOMBRE_TIPO_PRODUCTO } from "@/lib/formato";
 import { ColorMerchandising, Producto, TipoProducto } from "@/types";
 import { MensajeError } from "@/components/MensajeError/MensajeError";
+import { useIdioma } from "@/context/IdiomaContext";
 
 type Props = {
     // Si se pasa, el formulario edita ese producto; si no, crea uno nuevo
@@ -23,6 +23,7 @@ const texto = (valor: number | string | null | undefined) => (valor == null ? ""
 
 export const ProductoForm = ({ producto }: Props) => {
     const router = useRouter();
+    const { t } = useIdioma();
     const editando = producto !== undefined;
 
     const [tipoProducto, setTipoProducto] = useState<TipoProducto>(producto?.tipoProducto ?? "MATERIAL_PROMOCIONAL");
@@ -87,29 +88,29 @@ export const ProductoForm = ({ producto }: Props) => {
 
             <div className="formulario">
                 <div className="campo">
-                    <label htmlFor="tipoProducto">Tipo de producto</label>
+                    <label htmlFor="tipoProducto">{t.productos.tipoProducto}</label>
                     {/* El tipo no se puede cambiar una vez creado (lo impide la base de datos) */}
                     <select id="tipoProducto" value={tipoProducto} disabled={editando}
                             onChange={(e) => setTipoProducto(e.target.value as TipoProducto)}>
-                        {Object.entries(NOMBRE_TIPO_PRODUCTO).map(([valor, nombreTipo]) => (
+                        {Object.entries(t.enums.tipoProducto).map(([valor, nombreTipo]) => (
                             <option key={valor} value={valor}>{nombreTipo}</option>
                         ))}
                     </select>
                 </div>
                 <div className="campo">
-                    <label htmlFor="codigo">Código</label>
+                    <label htmlFor="codigo">{t.comun.codigo}</label>
                     <input id="codigo" required maxLength={50} value={codigo}
                            onChange={(e) => setCodigo(e.target.value)}/>
                     {errorDe("codigo")}
                 </div>
                 <div className="campo">
-                    <label htmlFor="nombre">Nombre</label>
+                    <label htmlFor="nombre">{t.comun.nombre}</label>
                     <input id="nombre" required maxLength={100} value={nombre}
                            onChange={(e) => setNombre(e.target.value)}/>
                     {errorDe("nombre")}
                 </div>
                 <div className="campo campo-ancho">
-                    <label htmlFor="descripcion">Descripción</label>
+                    <label htmlFor="descripcion">{t.comun.descripcion}</label>
                     <textarea id="descripcion" required maxLength={200} rows={2} value={descripcion}
                               onChange={(e) => setDescripcion(e.target.value)}/>
                     {errorDe("descripcion")}
@@ -118,19 +119,19 @@ export const ProductoForm = ({ producto }: Props) => {
                 {tipoProducto === "MATERIAL_PROMOCIONAL"
                     ? <>
                         <div className="campo">
-                            <label htmlFor="tipoMaterial">Tipo de material</label>
-                            <input id="tipoMaterial" required maxLength={50} placeholder="Folleto, cartel, roll-up..."
+                            <label htmlFor="tipoMaterial">{t.productos.tipoMaterial}</label>
+                            <input id="tipoMaterial" required maxLength={50} placeholder={t.productos.ejemploMaterial}
                                    value={tipoMaterial} onChange={(e) => setTipoMaterial(e.target.value)}/>
                             {errorDe("tipo")}
                         </div>
                         <div className="campo">
-                            <label htmlFor="ancho">Ancho (mm)</label>
+                            <label htmlFor="ancho">{t.productos.anchoMm}</label>
                             <input id="ancho" type="number" required min="0.01" step="0.01" value={ancho}
                                    onChange={(e) => setAncho(e.target.value)}/>
                             {errorDe("ancho")}
                         </div>
                         <div className="campo">
-                            <label htmlFor="alto">Alto (mm)</label>
+                            <label htmlFor="alto">{t.productos.altoMm}</label>
                             <input id="alto" type="number" required min="0.01" step="0.01" value={alto}
                                    onChange={(e) => setAlto(e.target.value)}/>
                             {errorDe("alto")}
@@ -138,28 +139,28 @@ export const ProductoForm = ({ producto }: Props) => {
                     </>
                     : <>
                         <div className="campo">
-                            <label htmlFor="talla">Talla (opcional)</label>
+                            <label htmlFor="talla">{t.productos.tallaOpcional}</label>
                             <input id="talla" maxLength={20} value={talla}
                                    onChange={(e) => setTalla(e.target.value)}/>
                             {errorDe("talla")}
                         </div>
                         <div className="campo">
-                            <label htmlFor="color">Color</label>
+                            <label htmlFor="color">{t.productos.color}</label>
                             <select id="color" value={color}
                                     onChange={(e) => setColor(e.target.value as ColorMerchandising)}>
-                                {Object.entries(NOMBRE_COLOR).map(([valor, nombreColor]) => (
+                                {Object.entries(t.enums.color).map(([valor, nombreColor]) => (
                                     <option key={valor} value={valor}>{nombreColor}</option>
                                 ))}
                             </select>
                         </div>
                         <div className="campo">
-                            <label htmlFor="precio">Precio (€)</label>
+                            <label htmlFor="precio">{t.productos.precioEur}</label>
                             <input id="precio" type="number" required min="0" step="0.01" value={precio}
                                    onChange={(e) => setPrecio(e.target.value)}/>
                             {errorDe("precio")}
                         </div>
                         <div className="campo">
-                            <label htmlFor="iva">IVA (%)</label>
+                            <label htmlFor="iva">{t.productos.ivaPct}</label>
                             <input id="iva" type="number" required min="0" max="100" step="0.01" value={iva}
                                    onChange={(e) => setIva(e.target.value)}/>
                             {errorDe("iva")}
@@ -169,10 +170,10 @@ export const ProductoForm = ({ producto }: Props) => {
 
                 <div className="botones-formulario">
                     <button className="boton" type="submit" disabled={enviando}>
-                        {enviando ? "Guardando..." : editando ? "Guardar cambios" : "Crear producto"}
+                        {enviando ? t.comun.guardando : editando ? t.comun.guardarCambios : t.productos.crear}
                     </button>
                     <button className="boton-secundario" type="button" onClick={() => router.back()}>
-                        Cancelar
+                        {t.comun.cancelar}
                     </button>
                 </div>
             </div>

@@ -5,12 +5,14 @@ import Link from "next/link";
 import { getMovimientos } from "@/lib/api/movimientos";
 import { getEventos } from "@/lib/api/catalogos";
 import { useCarga } from "@/lib/useCarga";
-import { formatearFecha, NOMBRE_TIPO_MOVIMIENTO } from "@/lib/formato";
+import { formatearFecha } from "@/lib/formato";
 import { Estado } from "@/components/Estado/Estado";
 import { TablaMovimientos } from "@/components/TablaMovimientos/TablaMovimientos";
 import { TipoMovimiento } from "@/types";
+import { useIdioma } from "@/context/IdiomaContext";
 
 const Movimientos = () => {
+    const { t } = useIdioma();
     const [idEvento, setIdEvento] = useState<string>("");
     const [tipo, setTipo] = useState<string>("");
 
@@ -19,8 +21,8 @@ const Movimientos = () => {
     const { datos: eventos } = useCarga(() => getEventos());
 
     useEffect(() => {
-        document.title = "Movimientos · Papertory";
-    }, []);
+        document.title = `${t.movimientos.titulo} · Papertory`;
+    }, [t]);
 
     // El tipo se filtra aquí: el backend no tiene ese filtro. Los más recientes primero.
     const visibles = (movimientos ?? [])
@@ -31,17 +33,17 @@ const Movimientos = () => {
         <>
             <header className="cabecera-pagina">
                 <div>
-                    <h1>Movimientos</h1>
-                    <p>Salidas, devoluciones, pérdidas y ajustes de stock</p>
+                    <h1>{t.movimientos.titulo}</h1>
+                    <p>{t.movimientos.subtitulo}</p>
                 </div>
-                <Link href="/movimientos/nuevo" className="boton">Registrar movimiento</Link>
+                <Link href="/movimientos/nuevo" className="boton">{t.movimientos.registrar}</Link>
             </header>
 
             <div className="filtros">
                 <label>
-                    Evento
+                    {t.comun.evento}
                     <select value={idEvento} onChange={(e) => setIdEvento(e.target.value)}>
-                        <option value="">Todos</option>
+                        <option value="">{t.comun.todos}</option>
                         {eventos?.map((ev) => (
                             <option key={ev.idEvento} value={ev.idEvento}>
                                 {ev.nombre} ({formatearFecha(ev.fecha)})
@@ -50,10 +52,10 @@ const Movimientos = () => {
                     </select>
                 </label>
                 <label>
-                    Tipo
+                    {t.comun.tipo}
                     <select value={tipo} onChange={(e) => setTipo(e.target.value)}>
-                        <option value="">Todos</option>
-                        {Object.entries(NOMBRE_TIPO_MOVIMIENTO).map(([valor, nombre]) => (
+                        <option value="">{t.comun.todos}</option>
+                        {Object.entries(t.enums.tipoMovimiento).map(([valor, nombre]) => (
                             <option key={valor} value={valor as TipoMovimiento}>{nombre}</option>
                         ))}
                     </select>

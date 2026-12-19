@@ -7,16 +7,18 @@ import { getEventos } from "@/lib/api/catalogos";
 import { registrarMovimiento } from "@/lib/api/movimientos";
 import { ErrorApi, leerError } from "@/lib/errores";
 import { useCarga } from "@/lib/useCarga";
-import { formatearFecha, formatearNumero, hoy, NOMBRE_TIPO_MOVIMIENTO } from "@/lib/formato";
+import { formatearFecha, hoy } from "@/lib/formato";
 import { Estado } from "@/components/Estado/Estado";
 import { TipoMovimiento } from "@/types";
 import { MensajeError } from "@/components/MensajeError/MensajeError";
+import { useIdioma } from "@/context/IdiomaContext";
 
 // Los ajustes no se registran aquí: corrigen un movimiento concreto (ver /movimientos/[id])
 const TIPOS: TipoMovimiento[] = ["SALIDA", "DEVOLUCION", "PERDIDA"];
 
 const FormularioMovimiento = () => {
     const router = useRouter();
+    const { t, formatearNumero } = useIdioma();
     // Desde el detalle de un lote se llega con ?idExistencia=N
     const parametros = useSearchParams();
 
@@ -72,42 +74,44 @@ const FormularioMovimiento = () => {
 
                     <div className="formulario">
                         <div className="campo campo-ancho">
-                            <label htmlFor="existencia">Lote</label>
+                            <label htmlFor="existencia">{t.comun.lote}</label>
                             <select id="existencia" required value={idExistencia}
                                     onChange={(e) => setIdExistencia(e.target.value)}>
-                                <option value="">Selecciona un lote</option>
+                                <option value="">{t.movimientos.seleccionaLote}</option>
                                 {existencias.datos?.map((ex) => (
                                     <option key={ex.idExistencia} value={ex.idExistencia}>
                                         #{ex.idExistencia} · {ex.codigoProducto} · {ex.nombreProducto} — {ex.nombreLocalizacion}
-                                        {" "}({formatearNumero(ex.cantidadActual)} uds.)
+                                        {" "}({t.comun.uds(ex.cantidadActual)})
                                     </option>
                                 ))}
                             </select>
                             {seleccionada &&
-                                <small>Saldo actual del lote: {formatearNumero(seleccionada.cantidadActual)} unidades</small>}
+                                <small>{t.movimientos.saldoLote(seleccionada.cantidadActual)}</small>}
                             {errorDe("idExistencia")}
                         </div>
                         <div className="campo">
-                            <label htmlFor="tipo">Tipo</label>
+                            <label htmlFor="tipo">{t.comun.tipo}</label>
                             <select id="tipo" value={tipo} onChange={(e) => setTipo(e.target.value as TipoMovimiento)}>
-                                {TIPOS.map((t) => (
-                                    <option key={t} value={t}>{NOMBRE_TIPO_MOVIMIENTO[t]}</option>
+                                {TIPOS.map((tipoMovimiento) => (
+                                    <option key={tipoMovimiento} value={tipoMovimiento}>
+                                        {t.enums.tipoMovimiento[tipoMovimiento]}
+                                    </option>
                                 ))}
                             </select>
                             {errorDe("tipo")}
                         </div>
                         <div className="campo">
-                            <label htmlFor="cantidad">Cantidad</label>
+                            <label htmlFor="cantidad">{t.comun.cantidad}</label>
                             <input id="cantidad" type="number" required min={1} step={1} value={cantidad}
                                    onChange={(e) => setCantidad(e.target.value)}/>
                             {superaSaldo &&
-                                <small className="error-campo">Supera el saldo del lote: el servidor lo rechazará.</small>}
+                                <small className="error-campo">{t.movimientos.superaSaldo}</small>}
                             {errorDe("cantidad")}
                         </div>
                         <div className="campo">
-                            <label htmlFor="evento">Evento (opcional)</label>
+                            <label htmlFor="evento">{t.movimientos.eventoOpcional}</label>
                             <select id="evento" value={idEvento} onChange={(e) => setIdEvento(e.target.value)}>
-                                <option value="">Sin evento</option>
+                                <option value="">{t.movimientos.sinEvento}</option>
                                 {eventos.datos?.map((ev) => (
                                     <option key={ev.idEvento} value={ev.idEvento}>
                                         {ev.nombre} ({formatearFecha(ev.fecha)})
@@ -116,7 +120,7 @@ const FormularioMovimiento = () => {
                             </select>
                         </div>
                         <div className="campo">
-                            <label htmlFor="fecha">Fecha</label>
+                            <label htmlFor="fecha">{t.comun.fecha}</label>
                             <input id="fecha" type="date" max={hoy()} value={fecha}
                                    onChange={(e) => setFecha(e.target.value)}/>
                             {errorDe("fecha")}
@@ -124,10 +128,10 @@ const FormularioMovimiento = () => {
 
                         <div className="botones-formulario">
                             <button className="boton" type="submit" disabled={enviando}>
-                                {enviando ? "Guardando..." : "Registrar movimiento"}
+                                {enviando ? t.comun.guardando : t.movimientos.registrar}
                             </button>
                             <button className="boton-secundario" type="button" onClick={() => router.back()}>
-                                Cancelar
+                                {t.comun.cancelar}
                             </button>
                         </div>
                     </div>
@@ -138,20 +142,22 @@ const FormularioMovimiento = () => {
 };
 
 const NuevoMovimiento = () => {
+    const { t } = useIdioma();
+
     useEffect(() => {
-        document.title = "Registrar movimiento · Papertory";
-    }, []);
+        document.title = `${t.movimientos.registrar} · Papertory`;
+    }, [t]);
 
     return (
         <>
             <header className="cabecera-pagina">
                 <div>
-                    <h1>Registrar movimiento</h1>
-                    <p>Los movimientos no se pueden editar ni borrar: si te equivocas, corrígelo con un ajuste</p>
+                    <h1>{t.movimientos.registrar}</h1>
+                    <p>{t.movimientos.subtituloRegistrar}</p>
                 </div>
             </header>
             {/* useSearchParams necesita un Suspense alrededor para poder compilar la página */}
-            <Suspense fallback={<div className="mensaje">Cargando...</div>}>
+            <Suspense fallback={<div className="mensaje">{t.comun.cargando}</div>}>
                 <FormularioMovimiento/>
             </Suspense>
         </>

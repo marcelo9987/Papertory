@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { esIncremento, formatearFecha, formatearNumero, NOMBRE_TIPO_MOVIMIENTO } from "@/lib/formato";
+import { esIncremento, formatearFecha } from "@/lib/formato";
 import { Movimiento } from "@/types";
+import { useIdioma } from "@/context/IdiomaContext";
 
 type Props = {
     movimientos: Movimiento[];
@@ -8,8 +9,10 @@ type Props = {
 
 // Tabla de movimientos reutilizada en el listado general y en el detalle de una existencia
 export const TablaMovimientos = ({ movimientos }: Props) => {
+    const { t, formatearNumero } = useIdioma();
+
     if (movimientos.length === 0) {
-        return <p className="texto-suave">No hay movimientos que mostrar.</p>;
+        return <p className="texto-suave">{t.movimientos.vacio}</p>;
     }
 
     return (
@@ -17,13 +20,13 @@ export const TablaMovimientos = ({ movimientos }: Props) => {
             <table className="tabla">
                 <thead>
                 <tr>
-                    <th>Fecha</th>
-                    <th>Tipo</th>
-                    <th>Producto</th>
-                    <th>Lote</th>
-                    <th>Evento</th>
-                    <th>Usuario</th>
-                    <th className="numero">Cantidad</th>
+                    <th>{t.comun.fecha}</th>
+                    <th>{t.comun.tipo}</th>
+                    <th>{t.comun.producto}</th>
+                    <th>{t.comun.lote}</th>
+                    <th>{t.comun.evento}</th>
+                    <th>{t.comun.usuario}</th>
+                    <th className="numero">{t.comun.cantidad}</th>
                     <th></th>
                 </tr>
                 </thead>
@@ -33,7 +36,7 @@ export const TablaMovimientos = ({ movimientos }: Props) => {
                         <td>{formatearFecha(m.fecha)}</td>
                         <td>
                             <span className={esIncremento(m.tipo) ? "insignia insignia-exito" : "insignia insignia-aviso"}>
-                                {NOMBRE_TIPO_MOVIMIENTO[m.tipo]}
+                                {t.enums.tipoMovimiento[m.tipo]}
                             </span>
                         </td>
                         <td><Link href={`/productos/${m.idProducto}`}>{m.codigoProducto}</Link></td>
@@ -44,7 +47,7 @@ export const TablaMovimientos = ({ movimientos }: Props) => {
                             <strong>{esIncremento(m.tipo) ? "+" : "−"}{formatearNumero(m.cantidad)}</strong>
                         </td>
                         <td>
-                            <Link href={`/movimientos/${m.idMovimiento}`}>Corregir</Link>
+                            <Link href={`/movimientos/${m.idMovimiento}`}>{t.movimientos.corregir}</Link>
                         </td>
                     </tr>
                 ))}

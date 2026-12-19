@@ -3,28 +3,33 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { NOMBRE_ROL } from "@/lib/formato";
+import { useIdioma } from "@/context/IdiomaContext";
+import { Textos } from "@/i18n";
+import { SelectorIdioma } from "@/components/SelectorIdioma/SelectorIdioma";
 import "./Menu.css";
 
-const ENLACES = [
-    { href: "/", texto: "Inicio" },
-    { href: "/productos", texto: "Productos" },
-    { href: "/existencias", texto: "Existencias" },
-    { href: "/movimientos", texto: "Movimientos" },
-    { href: "/informes", texto: "Informes" },
+type Enlace = { href: string, texto: keyof Textos["menu"] };
+
+const ENLACES: Enlace[] = [
+    { href: "/", texto: "inicio" },
+    { href: "/productos", texto: "productos" },
+    { href: "/existencias", texto: "existencias" },
+    { href: "/movimientos", texto: "movimientos" },
+    { href: "/informes", texto: "informes" },
 ];
 
 // Solo visibles para administradores
-const ENLACES_ADMIN = [
-    { href: "/proveedores", texto: "Proveedores" },
-    { href: "/localizaciones", texto: "Localizaciones" },
-    { href: "/eventos", texto: "Eventos" },
-    { href: "/usuarios", texto: "Usuarios" },
+const ENLACES_ADMIN: Enlace[] = [
+    { href: "/proveedores", texto: "proveedores" },
+    { href: "/localizaciones", texto: "localizaciones" },
+    { href: "/eventos", texto: "eventos" },
+    { href: "/usuarios", texto: "usuarios" },
 ];
 
 export const Menu = () => {
     const ruta = usePathname();
     const { sesion, esAdmin, cerrarSesion } = useAuth();
+    const { t } = useIdioma();
     const enlaces = esAdmin ? [...ENLACES, ...ENLACES_ADMIN] : ENLACES;
 
     // "/" solo está activo en el inicio; el resto, también en sus subpáginas
@@ -42,7 +47,7 @@ export const Menu = () => {
                 {enlaces.map((enlace) => (
                     <Link key={enlace.href} href={enlace.href}
                           className={estaActivo(enlace.href) ? "activo" : ""}>
-                        {enlace.texto}
+                        {t.menu[enlace.texto]}
                     </Link>
                 ))}
             </nav>
@@ -50,9 +55,10 @@ export const Menu = () => {
             {sesion &&
                 <div className="menu-usuario">
                     <strong>{sesion.nombre}</strong>
-                    <span>{NOMBRE_ROL[sesion.rol]}</span>
+                    <span>{t.enums.rol[sesion.rol]}</span>
+                    <SelectorIdioma/>
                     <button className="boton-secundario boton-pequeno" onClick={cerrarSesion}>
-                        Cerrar sesión
+                        {t.menu.cerrarSesion}
                     </button>
                 </div>
             }

@@ -9,12 +9,14 @@ import { Estado } from "@/components/Estado/Estado";
 import { ProveedorDialogo } from "@/components/ProveedorDialogo/ProveedorDialogo";
 import { Proveedor } from "@/types";
 import { MensajeConGato, MensajeError } from "@/components/MensajeError/MensajeError";
+import { useIdioma } from "@/context/IdiomaContext";
 
 // Qué diálogo está abierto: ninguno, alta de proveedor o edición de uno concreto
 type Dialogo = { tipo: "nuevo" } | { tipo: "editar", proveedor: Proveedor } | null;
 
 const Proveedores = () => {
     const { esAdmin } = useAuth();
+    const { t } = useIdioma();
     const [busqueda, setBusqueda] = useState<string>("");
     const [dialogo, setDialogo] = useState<Dialogo>(null);
     const [aviso, setAviso] = useState<string | null>(null);
@@ -25,14 +27,14 @@ const Proveedores = () => {
         useCarga(async () => (esAdmin ? getProveedores() : []), [esAdmin]);
 
     useEffect(() => {
-        document.title = "Proveedores · Papertory";
-    }, []);
+        document.title = `${t.proveedores.titulo} · Papertory`;
+    }, [t]);
 
     if (!esAdmin) {
         return (
             <>
-                <header className="cabecera-pagina"><h1>Proveedores</h1></header>
-                <MensajeConGato estado={403} mensaje="Solo un administrador puede gestionar proveedores."/>
+                <header className="cabecera-pagina"><h1>{t.proveedores.titulo}</h1></header>
+                <MensajeConGato estado={403} mensaje={t.proveedores.soloAdmin}/>
             </>
         );
     }
@@ -41,21 +43,18 @@ const Proveedores = () => {
         const editado = dialogo?.tipo === "editar";
         setDialogo(null);
         setErrorAccion(null);
-        setAviso(editado
-            ? `Se han guardado los cambios de "${guardado.nombre}".`
-            : `Se ha creado el proveedor "${guardado.nombre}".`);
+        setAviso(editado ? t.proveedores.guardado(guardado.nombre) : t.proveedores.creado(guardado.nombre));
         recargar();
     };
 
     const eliminar = async (proveedor: Proveedor) => {
-        if (!confirm(`¿Eliminar el proveedor "${proveedor.nombre}"?\n\n`
-            + "Solo se puede eliminar si no ha suministrado ningún lote.")) return;
+        if (!confirm(t.proveedores.confirmarEliminar(proveedor.nombre))) return;
         setOcupado(true);
         setErrorAccion(null);
         setAviso(null);
         try {
             await eliminarProveedor(proveedor.idProveedor);
-            setAviso(`Se ha eliminado el proveedor "${proveedor.nombre}".`);
+            setAviso(t.proveedores.eliminado(proveedor.nombre));
             recargar();
         } catch (err) {
             setErrorAccion(leerError(err));
@@ -73,16 +72,16 @@ const Proveedores = () => {
         <>
             <header className="cabecera-pagina">
                 <div>
-                    <h1>Proveedores</h1>
-                    <p>Empresas que suministran la mercancía de los lotes</p>
+                    <h1>{t.proveedores.titulo}</h1>
+                    <p>{t.proveedores.subtitulo}</p>
                 </div>
-                <button className="boton" onClick={() => setDialogo({ tipo: "nuevo" })}>Nuevo proveedor</button>
+                <button className="boton" onClick={() => setDialogo({ tipo: "nuevo" })}>{t.proveedores.nuevo}</button>
             </header>
 
             <div className="filtros">
                 <label>
-                    Buscar
-                    <input placeholder="Nombre, VAT ID, email o país" value={busqueda}
+                    {t.comun.buscar}
+                    <input placeholder={t.proveedores.buscarPlaceholder} value={busqueda}
                            onChange={(e) => setBusqueda(e.target.value)}/>
                 </label>
             </div>
@@ -96,17 +95,17 @@ const Proveedores = () => {
                     {visibles.length === 0
                         ? <p className="texto-suave">
                             {proveedores.length === 0
-                                ? "Todavía no hay proveedores. Crea uno para poder registrar recepciones de mercancía."
-                                : "No hay proveedores que coincidan con la búsqueda."}
+                                ? t.proveedores.ninguno
+                                : t.proveedores.sinCoincidencias}
                         </p>
                         : <table className="tabla">
                             <thead>
                             <tr>
-                                <th>Nombre</th>
-                                <th>VAT ID</th>
-                                <th>País</th>
-                                <th>Contacto</th>
-                                <th className="numero">Acciones</th>
+                                <th>{t.comun.nombre}</th>
+                                <th>{t.proveedores.vatid}</th>
+                                <th>{t.proveedores.pais}</th>
+                                <th>{t.proveedores.contacto}</th>
+                                <th className="numero">{t.comun.acciones}</th>
                             </tr>
                             </thead>
                             <tbody>
@@ -126,11 +125,11 @@ const Proveedores = () => {
                                         <div className="acciones acciones-fila">
                                             <button className="boton-secundario boton-pequeno"
                                                     onClick={() => setDialogo({ tipo: "editar", proveedor })}>
-                                                Editar
+                                                {t.comun.editar}
                                             </button>
                                             <button className="boton-peligro boton-pequeno" disabled={ocupado}
                                                     onClick={() => eliminar(proveedor)}>
-                                                Eliminar
+                                                {t.comun.eliminar}
                                             </button>
                                         </div>
                                     </td>
