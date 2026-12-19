@@ -11,19 +11,19 @@ import java.time.LocalDate;
  * Datos para registrar un nuevo movimiento de stock sobre una existencia.
  */
 public record RegistrarMovimientoDTO(
-        @NotNull(message = "La existencia es obligatoria")
+        @NotNull(message = "{validacion.existencia.obligatoria}")
         Long idExistencia,
 
         Long idEvento,
 
-        @PastOrPresent(message = "La fecha del movimiento no puede ser futura")
+        @PastOrPresent(message = "{validacion.movimiento.fecha.futura}")
         LocalDate fecha,
 
-        @NotNull(message = "La cantidad es obligatoria")
-        @Positive(message = "La cantidad debe ser mayor que cero")
+        @NotNull(message = "{validacion.cantidad.obligatoria}")
+        @Positive(message = "{validacion.cantidad.positiva}")
         Integer cantidad,
 
-        @NotNull(message = "El tipo de movimiento es obligatorio")
+        @NotNull(message = "{validacion.movimiento.tipo.obligatorio}")
         TipoMovimiento tipo
 ) {
 }

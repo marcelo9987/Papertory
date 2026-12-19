@@ -5,7 +5,7 @@ package org.marcesoft.backend.papertory.excepcion;
  */
 public class AutenticacionExcepcion extends PapertoryExcepcion {
 
-    public AutenticacionExcepcion(String mensaje) {
-        super(mensaje);
+    public AutenticacionExcepcion(String clave, Object... argumentos) {
+        super(clave, argumentos);
     }
 }

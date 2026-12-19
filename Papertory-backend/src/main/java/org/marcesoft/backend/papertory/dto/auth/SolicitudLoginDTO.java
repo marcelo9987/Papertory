@@ -7,11 +7,11 @@ import jakarta.validation.constraints.NotBlank;
  * Solicitud de inicio de sesión mediante correo y contraseña.
  */
 public record SolicitudLoginDTO(
-        @NotBlank(message = "El correo es obligatorio")
-        @Email(message = "El correo no tiene un formato válido")
+        @NotBlank(message = "{validacion.correo.obligatorio}")
+        @Email(message = "{validacion.correo.formato}")
         String correo,
 
-        @NotBlank(message = "La contraseña es obligatoria")
+        @NotBlank(message = "{validacion.contrasena.obligatoria}")
         String contrasena
 ) {
 }

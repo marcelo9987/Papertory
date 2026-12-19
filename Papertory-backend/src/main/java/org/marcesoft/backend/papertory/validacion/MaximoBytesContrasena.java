@@ -19,8 +19,10 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface MaximoBytesContrasena {
 
-    String message() default "La contraseña es demasiado larga: como máximo " + ReglasContrasena.MAXIMO_BYTES
-            + " caracteres, y menos si lleva tildes, ñ u otros símbolos especiales";
+    // Texto en messages*.properties; {max} se rellena con el atributo max
+    String message() default "{validacion.contrasena.larga}";
+
+    int max() default ReglasContrasena.MAXIMO_BYTES;
 
     Class<?>[] groups() default {};
 

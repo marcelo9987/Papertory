@@ -35,7 +35,7 @@ final class Respuestas {
     static void comoMaximoUnFiltro(Object... filtros) {
         long indicados = Arrays.stream(filtros).filter(Objects::nonNull).count();
         if (indicados > 1) {
-            throw new ReglaNegocioExcepcion("Solo se puede aplicar un filtro a la vez en este listado");
+            throw new ReglaNegocioExcepcion("error.filtro.uno-solo");
         }
     }
 }

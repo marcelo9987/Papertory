@@ -56,7 +56,7 @@ public class FachadaEventoImpl implements FachadaEvento {
     @PreAuthorize("hasAnyRole('ADMIN', 'OPERADOR')")
     public List<EventoDTO> buscarPorRangoFechas(LocalDate desde, LocalDate hasta) {
         if (desde == null || hasta == null || desde.isAfter(hasta)) {
-            throw new ReglaNegocioExcepcion("El rango de fechas del evento no es válido");
+            throw new ReglaNegocioExcepcion("evento.rango-no-valido");
         }
         return eventoDAO.buscarPorRangoFechas(desde, hasta).stream().map(this::aDTO).toList();
     }
@@ -77,16 +77,14 @@ public class FachadaEventoImpl implements FachadaEvento {
     public void eliminar(Long idEvento) {
         Evento evento = buscarEntidad(idEvento);
         if (eventoDAO.tieneMovimientos(idEvento)) {
-            throw new ConflictoEstadoExcepcion(
-                    "No se puede eliminar el evento porque tiene movimientos asociados");
+            throw new ConflictoEstadoExcepcion("evento.con-movimientos");
         }
         eventoDAO.eliminar(evento);
     }
 
     private Evento buscarEntidad(Long idEvento) {
         return eventoDAO.buscarPorId(idEvento)
-                .orElseThrow(() -> new RecursoNoEncontradoExcepcion(
-                        "Evento no encontrado con id: " + idEvento));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("evento.no-encontrado", idEvento));
     }
 
     private EventoDTO aDTO(Evento e) {

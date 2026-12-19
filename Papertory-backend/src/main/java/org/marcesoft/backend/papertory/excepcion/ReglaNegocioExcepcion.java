@@ -5,11 +5,11 @@ package org.marcesoft.backend.papertory.excepcion;
  */
 public class ReglaNegocioExcepcion extends PapertoryExcepcion {
 
-    public ReglaNegocioExcepcion(String mensaje) {
-        super(mensaje);
+    public ReglaNegocioExcepcion(String clave, Object... argumentos) {
+        super(clave, argumentos);
     }
 
-    public ReglaNegocioExcepcion(String mensaje, Throwable causa) {
-        super(mensaje, causa);
+    public ReglaNegocioExcepcion(Throwable causa, String clave, Object... argumentos) {
+        super(causa, clave, argumentos);
     }
 }

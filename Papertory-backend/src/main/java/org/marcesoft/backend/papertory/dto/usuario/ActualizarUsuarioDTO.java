@@ -13,24 +13,24 @@ import org.marcesoft.backend.papertory.validacion.ReglasContrasena;
  * se conserva el hash actual.
  */
 public record ActualizarUsuarioDTO(
-        @NotBlank(message = "El nombre es obligatorio")
-        @Size(max = 100, message = "El nombre no puede superar los 100 caracteres")
+        @NotBlank(message = "{validacion.nombre.obligatorio}")
+        @Size(max = 100, message = "{validacion.nombre.largo}")
         String nombre,
 
-        @NotBlank(message = "El correo es obligatorio")
-        @Email(message = "El correo no tiene un formato válido")
-        @Size(max = 254, message = "El correo no puede superar los 254 caracteres")
+        @NotBlank(message = "{validacion.correo.obligatorio}")
+        @Email(message = "{validacion.correo.formato}")
+        @Size(max = 254, message = "{validacion.correo.largo}")
         String correo,
 
         @Size(min = ReglasContrasena.MINIMO_CARACTERES,
-                message = "La contraseña debe tener al menos " + ReglasContrasena.MINIMO_CARACTERES + " caracteres")
+                message = "{validacion.contrasena.minimo}")
         @MaximoBytesContrasena
         String nuevaContrasena,
 
-        @NotNull(message = "El rol es obligatorio")
+        @NotNull(message = "{validacion.rol.obligatorio}")
         RolUsuario rol,
 
-        @NotNull(message = "El estado activo es obligatorio")
+        @NotNull(message = "{validacion.activo.obligatorio}")
         Boolean activo
 ) {
 }

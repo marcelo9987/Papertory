@@ -9,8 +9,8 @@ import java.time.LocalDate;
  * Datos para registrar la fecha de apertura de una existencia previamente cerrada.
  */
 public record RegistrarAperturaDTO(
-        @NotNull(message = "La fecha de apertura es obligatoria")
-        @PastOrPresent(message = "La fecha de apertura no puede ser futura")
+        @NotNull(message = "{validacion.fecha-apertura.obligatoria}")
+        @PastOrPresent(message = "{validacion.fecha-apertura.futura}")
         LocalDate fechaApertura
 ) {
 }

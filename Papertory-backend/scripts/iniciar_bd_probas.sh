@@ -2,8 +2,10 @@
 # =============================================================================
 # iniciar_bd_probas.sh
 #
-# Crea desde cero a base de datos das guías de probas (docs/GUIA_PROBAS*.md):
+# Crea desde cero unha base de datos para probas manuais (papertory_proba):
 # bórraa se xa existe, créaa baleira e aplica scripts/create.sql.
+# Ao arrancar a aplicación contra ela créase o primeiro administrador
+# (PAPERTORY_ADMIN_CORREO e PAPERTORY_ADMIN_CONTRASENA).
 #
 # Uso:
 #   scripts/iniciar_bd_probas.sh [--forzar] [nome_bd]

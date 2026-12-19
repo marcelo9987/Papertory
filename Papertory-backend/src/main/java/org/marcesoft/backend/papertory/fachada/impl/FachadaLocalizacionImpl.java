@@ -65,16 +65,14 @@ public class FachadaLocalizacionImpl implements FachadaLocalizacion {
     public void eliminar(Long idLocalizacion) {
         Localizacion localizacion = buscarEntidad(idLocalizacion);
         if (localizacionDAO.tieneExistencias(idLocalizacion)) {
-            throw new ConflictoEstadoExcepcion(
-                    "No se puede eliminar la localización porque tiene existencias asociadas");
+            throw new ConflictoEstadoExcepcion("localizacion.con-existencias");
         }
         localizacionDAO.eliminar(localizacion);
     }
 
     private Localizacion buscarEntidad(Long idLocalizacion) {
         return localizacionDAO.buscarPorId(idLocalizacion)
-                .orElseThrow(() -> new RecursoNoEncontradoExcepcion(
-                        "Localización no encontrada con id: " + idLocalizacion));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("localizacion.no-encontrada", idLocalizacion));
     }
 
     private LocalizacionDTO aDTO(Localizacion l) {

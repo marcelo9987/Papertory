@@ -87,11 +87,11 @@ setAviso(t.proveedores.creado(guardado.nombre));   // textos con datos: funcione
 - **Añadir un texto**: ponerlo en `es.ts` y luego en `gl.ts` y `en.ts` (el compilador avisa de los que falten).
 - **Añadir un idioma**: copiar `en.ts`, traducirlo y registrarlo en `IDIOMAS` (`src/i18n/index.ts`).
 
-Lo que no se traduce: los datos (nombres de productos, eventos...), los mensajes de error del backend (llegan en
-castellano; el front ya envía `Accept-Language` para cuando el backend los traduzca) y los controles nativos del
-navegador (avisos de campo obligatorio, formato de `<input type="date">`), que van en el idioma del navegador.
+Los mensajes de error del backend también llegan en el idioma de la interfaz: el front lo envía en la cabecera
+`Accept-Language` y el backend responde con sus `messages_*.properties`.
+
+Lo que no se traduce: los datos (nombres de productos, eventos...) y los controles nativos del navegador (avisos de campo obligatorio, formato de `<input type="date">`), que van en el idioma del navegador.
 
 ## Pendiente
 
-- Traducir los mensajes de error del backend (`MessageSource` + `Accept-Language`).
 - Pruebas automáticas.

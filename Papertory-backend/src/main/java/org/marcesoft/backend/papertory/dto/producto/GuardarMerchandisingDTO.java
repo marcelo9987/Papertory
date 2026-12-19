@@ -13,31 +13,31 @@ import java.math.BigDecimal;
  * Datos para crear o actualizar un producto de tipo merchandising.
  */
 public record GuardarMerchandisingDTO(
-        @NotBlank(message = "El nombre del producto es obligatorio")
-        @Size(max = 100, message = "El nombre no puede superar los 100 caracteres")
+        @NotBlank(message = "{validacion.producto.nombre.obligatorio}")
+        @Size(max = 100, message = "{validacion.nombre.largo}")
         String nombre,
 
-        @NotBlank(message = "La descripción del producto es obligatoria")
-        @Size(max = 200, message = "La descripción no puede superar los 200 caracteres")
+        @NotBlank(message = "{validacion.producto.descripcion.obligatoria}")
+        @Size(max = 200, message = "{validacion.descripcion.larga}")
         String descripcion,
 
-        @NotBlank(message = "El código del producto es obligatorio")
-        @Size(max = 50, message = "El código no puede superar los 50 caracteres")
+        @NotBlank(message = "{validacion.producto.codigo.obligatorio}")
+        @Size(max = 50, message = "{validacion.codigo.largo}")
         String codigo,
 
-        @Size(max = 20, message = "La talla no puede superar los 20 caracteres")
+        @Size(max = 20, message = "{validacion.talla.larga}")
         String talla,
 
-        @NotNull(message = "El color es obligatorio")
+        @NotNull(message = "{validacion.color.obligatorio}")
         ColorMerchandising color,
 
-        @NotNull(message = "El precio es obligatorio")
-        @DecimalMin(value = "0.00", message = "El precio no puede ser negativo")
+        @NotNull(message = "{validacion.precio.obligatorio}")
+        @DecimalMin(value = "0.00", message = "{validacion.precio.negativo}")
         BigDecimal precio,
 
-        @NotNull(message = "El porcentaje de IVA es obligatorio")
-        @DecimalMin(value = "0.00", message = "El IVA no puede ser menor que 0")
-        @DecimalMax(value = "100.00", message = "El IVA no puede ser mayor que 100")
+        @NotNull(message = "{validacion.iva.obligatorio}")
+        @DecimalMin(value = "0.00", message = "{validacion.iva.minimo}")
+        @DecimalMax(value = "100.00", message = "{validacion.iva.maximo}")
         BigDecimal iva
 ) {
 }

@@ -38,7 +38,7 @@ public class FachadaProductoImpl implements FachadaProducto {
     public ProductoDTO crearMaterialPromocional(GuardarMaterialPromocionalDTO dto) {
         String codigo = dto.codigo().trim();
         if (productoDAO.existePorCodigo(codigo)) {
-            throw new ConflictoEstadoExcepcion("Ya existe un producto con el código: " + codigo);
+            throw new ConflictoEstadoExcepcion("producto.codigo-duplicado", codigo);
         }
 
         MaterialPromocional material = new MaterialPromocional(
@@ -58,7 +58,7 @@ public class FachadaProductoImpl implements FachadaProducto {
     public ProductoDTO crearMerchandising(GuardarMerchandisingDTO dto) {
         String codigo = dto.codigo().trim();
         if (productoDAO.existePorCodigo(codigo)) {
-            throw new ConflictoEstadoExcepcion("Ya existe un producto con el código: " + codigo);
+            throw new ConflictoEstadoExcepcion("producto.codigo-duplicado", codigo);
         }
 
         String tallaLimpia = dto.talla() != null && !dto.talla().isBlank() ? dto.talla().trim() : null;
@@ -80,13 +80,12 @@ public class FachadaProductoImpl implements FachadaProducto {
     public ProductoDTO actualizarMaterialPromocional(Long idProducto, GuardarMaterialPromocionalDTO dto) {
         Producto producto = buscarEntidad(idProducto);
         if (!(producto instanceof MaterialPromocional material)) {
-            throw new ConflictoEstadoExcepcion(
-                    "El tipo de un producto es inmutable: el producto " + idProducto + " no es material promocional");
+            throw new ConflictoEstadoExcepcion("producto.tipo-inmutable-material", idProducto);
         }
 
         String codigo = dto.codigo().trim();
         if (productoDAO.existePorCodigoExcluyendoId(codigo, idProducto)) {
-            throw new ConflictoEstadoExcepcion("Ya existe otro producto con el código: " + codigo);
+            throw new ConflictoEstadoExcepcion("producto.codigo-duplicado-otro", codigo);
         }
 
         material.setNombre(dto.nombre().trim());
@@ -105,13 +104,12 @@ public class FachadaProductoImpl implements FachadaProducto {
     public ProductoDTO actualizarMerchandising(Long idProducto, GuardarMerchandisingDTO dto) {
         Producto producto = buscarEntidad(idProducto);
         if (!(producto instanceof Merchandising merchandising)) {
-            throw new ConflictoEstadoExcepcion(
-                    "El tipo de un producto es inmutable: el producto " + idProducto + " no es merchandising");
+            throw new ConflictoEstadoExcepcion("producto.tipo-inmutable-merchandising", idProducto);
         }
 
         String codigo = dto.codigo().trim();
         if (productoDAO.existePorCodigoExcluyendoId(codigo, idProducto)) {
-            throw new ConflictoEstadoExcepcion("Ya existe otro producto con el código: " + codigo);
+            throw new ConflictoEstadoExcepcion("producto.codigo-duplicado-otro", codigo);
         }
 
         String tallaLimpia = dto.talla() != null && !dto.talla().isBlank() ? dto.talla().trim() : null;
@@ -147,8 +145,7 @@ public class FachadaProductoImpl implements FachadaProducto {
     @PreAuthorize("hasAnyRole('ADMIN', 'OPERADOR')")
     public ProductoDTO obtenerPorCodigo(String codigo) {
         Producto producto = productoDAO.buscarPorCodigo(codigo.trim())
-                .orElseThrow(() -> new RecursoNoEncontradoExcepcion(
-                        "Producto no encontrado con código: " + codigo));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("producto.no-encontrado-codigo", codigo));
         return aDTO(producto);
     }
 
@@ -179,16 +176,14 @@ public class FachadaProductoImpl implements FachadaProducto {
     public void eliminar(Long idProducto) {
         Producto producto = buscarEntidad(idProducto);
         if (productoDAO.tieneExistencias(idProducto)) {
-            throw new ConflictoEstadoExcepcion(
-                    "No se puede eliminar el producto porque tiene existencias asociadas; puede desactivarlo");
+            throw new ConflictoEstadoExcepcion("producto.con-existencias");
         }
         productoDAO.eliminar(producto);
     }
 
     private Producto buscarEntidad(Long idProducto) {
         return productoDAO.buscarPorId(idProducto)
-                .orElseThrow(() -> new RecursoNoEncontradoExcepcion(
-                        "Producto no encontrado con id: " + idProducto));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("producto.no-encontrado", idProducto));
     }
 
     private ProductoDTO aDTO(Producto p) {

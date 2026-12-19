@@ -7,12 +7,12 @@ import jakarta.validation.constraints.Size;
  * Datos para crear o actualizar una localización.
  */
 public record GuardarLocalizacionDTO(
-        @NotBlank(message = "El nombre de la localización es obligatorio")
-        @Size(max = 100, message = "El nombre no puede superar los 100 caracteres")
+        @NotBlank(message = "{validacion.localizacion.nombre.obligatorio}")
+        @Size(max = 100, message = "{validacion.nombre.largo}")
         String nombre,
 
-        @NotBlank(message = "La descripción es obligatoria")
-        @Size(max = 200, message = "La descripción no puede superar los 200 caracteres")
+        @NotBlank(message = "{validacion.descripcion.obligatoria}")
+        @Size(max = 200, message = "{validacion.descripcion.larga}")
         String descripcion
 ) {
 }

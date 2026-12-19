@@ -8,29 +8,29 @@ import jakarta.validation.constraints.Size;
  * Datos para crear o actualizar un proveedor.
  */
 public record GuardarProveedorDTO(
-        @NotBlank(message = "El nombre del proveedor es obligatorio")
-        @Size(max = 100, message = "El nombre no puede superar los 100 caracteres")
+        @NotBlank(message = "{validacion.proveedor.nombre.obligatorio}")
+        @Size(max = 100, message = "{validacion.nombre.largo}")
         String nombre,
 
-        @NotBlank(message = "El email del proveedor es obligatorio")
-        @Email(message = "El email del proveedor no es válido")
-        @Size(max = 254, message = "El email no puede superar los 254 caracteres")
+        @NotBlank(message = "{validacion.proveedor.email.obligatorio}")
+        @Email(message = "{validacion.proveedor.email.formato}")
+        @Size(max = 254, message = "{validacion.email.largo}")
         String email,
 
-        @NotBlank(message = "El teléfono es obligatorio")
-        @Size(max = 30, message = "El teléfono no puede superar los 30 caracteres")
+        @NotBlank(message = "{validacion.telefono.obligatorio}")
+        @Size(max = 30, message = "{validacion.telefono.largo}")
         String telefono,
 
-        @NotBlank(message = "La dirección es obligatoria")
-        @Size(max = 255, message = "La dirección no puede superar los 255 caracteres")
+        @NotBlank(message = "{validacion.direccion.obligatoria}")
+        @Size(max = 255, message = "{validacion.direccion.larga}")
         String direccion,
 
-        @NotBlank(message = "El país es obligatorio")
-        @Size(max = 100, message = "El país no puede superar los 100 caracteres")
+        @NotBlank(message = "{validacion.pais.obligatorio}")
+        @Size(max = 100, message = "{validacion.pais.largo}")
         String pais,
 
-        @NotBlank(message = "El VAT ID es obligatorio")
-        @Size(max = 30, message = "El VAT ID no puede superar los 30 caracteres")
+        @NotBlank(message = "{validacion.vatid.obligatorio}")
+        @Size(max = 30, message = "{validacion.vatid.largo}")
         String vatid
 ) {
 }

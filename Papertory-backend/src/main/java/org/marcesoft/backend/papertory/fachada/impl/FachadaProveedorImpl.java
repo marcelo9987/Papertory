@@ -33,7 +33,7 @@ public class FachadaProveedorImpl implements FachadaProveedor {
     public ProveedorDTO crear(GuardarProveedorDTO dto) {
         String vatid = dto.vatid().trim();
         if (proveedorDAO.existePorVatid(vatid)) {
-            throw new ConflictoEstadoExcepcion("Ya existe un proveedor con el VAT ID: " + vatid);
+            throw new ConflictoEstadoExcepcion("proveedor.vat-duplicado", vatid);
         }
 
         Proveedor proveedor = new Proveedor(
@@ -59,8 +59,7 @@ public class FachadaProveedorImpl implements FachadaProveedor {
     @PreAuthorize("hasAnyRole('ADMIN', 'OPERADOR')")
     public ProveedorDTO obtenerPorVatid(String vatid) {
         Proveedor proveedor = proveedorDAO.buscarPorVatid(vatid.trim())
-                .orElseThrow(() -> new RecursoNoEncontradoExcepcion(
-                        "Proveedor no encontrado con VAT ID: " + vatid));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("proveedor.no-encontrado-vat", vatid));
         return aDTO(proveedor);
     }
 
@@ -79,7 +78,7 @@ public class FachadaProveedorImpl implements FachadaProveedor {
         String vatid = dto.vatid().trim();
 
         if (proveedorDAO.existePorVatidExcluyendoId(vatid, idProveedor)) {
-            throw new ConflictoEstadoExcepcion("Ya existe otro proveedor con el VAT ID: " + vatid);
+            throw new ConflictoEstadoExcepcion("proveedor.vat-duplicado-otro", vatid);
         }
 
         proveedor.setNombre(dto.nombre().trim());
@@ -98,16 +97,14 @@ public class FachadaProveedorImpl implements FachadaProveedor {
     public void eliminar(Long idProveedor) {
         Proveedor proveedor = buscarEntidad(idProveedor);
         if (proveedorDAO.tieneExistencias(idProveedor)) {
-            throw new ConflictoEstadoExcepcion(
-                    "No se puede eliminar el proveedor porque tiene existencias asociadas");
+            throw new ConflictoEstadoExcepcion("proveedor.con-existencias");
         }
         proveedorDAO.eliminar(proveedor);
     }
 
     private Proveedor buscarEntidad(Long idProveedor) {
         return proveedorDAO.buscarPorId(idProveedor)
-                .orElseThrow(() -> new RecursoNoEncontradoExcepcion(
-                        "Proveedor no encontrado con id: " + idProveedor));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("proveedor.no-encontrado", idProveedor));
     }
 
     private ProveedorDTO aDTO(Proveedor p) {

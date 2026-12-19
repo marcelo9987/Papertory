@@ -10,11 +10,11 @@ import java.time.LocalDate;
  * Datos para crear o actualizar un evento.
  */
 public record GuardarEventoDTO(
-        @NotBlank(message = "El nombre del evento es obligatorio")
-        @Size(max = 150, message = "El nombre del evento no puede superar los 150 caracteres")
+        @NotBlank(message = "{validacion.evento.nombre.obligatorio}")
+        @Size(max = 150, message = "{validacion.evento.nombre.largo}")
         String nombre,
 
-        @NotNull(message = "La fecha del evento es obligatoria")
+        @NotNull(message = "{validacion.evento.fecha.obligatoria}")
         LocalDate fecha
 ) {
 }

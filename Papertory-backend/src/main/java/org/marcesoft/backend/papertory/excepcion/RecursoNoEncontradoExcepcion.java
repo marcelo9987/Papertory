@@ -5,7 +5,7 @@ package org.marcesoft.backend.papertory.excepcion;
  */
 public class RecursoNoEncontradoExcepcion extends PapertoryExcepcion {
 
-    public RecursoNoEncontradoExcepcion(String mensaje) {
-        super(mensaje);
+    public RecursoNoEncontradoExcepcion(String clave, Object... argumentos) {
+        super(clave, argumentos);
     }
 }

@@ -10,12 +10,12 @@ import org.marcesoft.backend.papertory.validacion.ReglasContrasena;
  * con una sesión abierta ajena.
  */
 public record CambiarContrasenaDTO(
-        @NotBlank(message = "La contraseña actual es obligatoria")
+        @NotBlank(message = "{validacion.contrasena-actual.obligatoria}")
         String contrasenaActual,
 
-        @NotBlank(message = "La nueva contraseña es obligatoria")
+        @NotBlank(message = "{validacion.contrasena-nueva.obligatoria}")
         @Size(min = ReglasContrasena.MINIMO_CARACTERES,
-                message = "La contraseña debe tener al menos " + ReglasContrasena.MINIMO_CARACTERES + " caracteres")
+                message = "{validacion.contrasena.minimo}")
         @MaximoBytesContrasena
         String nuevaContrasena
 ) {

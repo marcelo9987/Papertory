@@ -4,10 +4,13 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import org.marcesoft.backend.papertory.excepcion.AutenticacionExcepcion;
 import org.marcesoft.backend.papertory.excepcion.ConflictoEstadoExcepcion;
+import org.marcesoft.backend.papertory.excepcion.PapertoryExcepcion;
 import org.marcesoft.backend.papertory.excepcion.RecursoNoEncontradoExcepcion;
 import org.marcesoft.backend.papertory.excepcion.ReglaNegocioExcepcion;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -32,30 +35,40 @@ import java.util.Map;
  * con cuerpo {@link ProblemDetail} (RFC 9457, {@code application/problem+json}).
  * <p>
  * Los errores de validación incluyen la propiedad {@code errores}: un mapa campo → mensaje.
+ * <p>
+ * Los textos salen de {@code messages*.properties} en el idioma de la cabecera {@code Accept-Language}
+ * (ver {@code IdiomaConfig}). Los de validación ya llegan traducidos: Bean Validation los resuelve con
+ * el mismo {@link MessageSource} y el mismo idioma.
  */
 @RestControllerAdvice
 public class ManejadorGlobalExcepciones extends ResponseEntityExceptionHandler {
 
     private static final Logger LOG = LoggerFactory.getLogger(ManejadorGlobalExcepciones.class);
 
+    private final MessageSource mensajes;
+
+    public ManejadorGlobalExcepciones(MessageSource mensajes) {
+        this.mensajes = mensajes;
+    }
+
     @ExceptionHandler(RecursoNoEncontradoExcepcion.class)
     public ProblemDetail manejarNoEncontrado(RecursoNoEncontradoExcepcion ex) {
-        return problema(HttpStatus.NOT_FOUND, "Recurso no encontrado", ex.getMessage());
+        return problema(HttpStatus.NOT_FOUND, "titulo.no-encontrado", ex);
     }
 
     @ExceptionHandler(ConflictoEstadoExcepcion.class)
     public ProblemDetail manejarConflicto(ConflictoEstadoExcepcion ex) {
-        return problema(HttpStatus.CONFLICT, "Conflicto de estado", ex.getMessage());
+        return problema(HttpStatus.CONFLICT, "titulo.conflicto", ex);
     }
 
     @ExceptionHandler(ReglaNegocioExcepcion.class)
     public ProblemDetail manejarReglaNegocio(ReglaNegocioExcepcion ex) {
-        return problema(HttpStatus.BAD_REQUEST, "Regla de negocio incumplida", ex.getMessage());
+        return problema(HttpStatus.BAD_REQUEST, "titulo.regla-negocio", ex);
     }
 
     @ExceptionHandler(AutenticacionExcepcion.class)
     public ProblemDetail manejarAutenticacion(AutenticacionExcepcion ex) {
-        return problema(HttpStatus.UNAUTHORIZED, "No autenticado", ex.getMessage());
+        return problema(HttpStatus.UNAUTHORIZED, "titulo.no-autenticado", ex);
     }
 
     /**
@@ -63,8 +76,7 @@ public class ManejadorGlobalExcepciones extends ResponseEntityExceptionHandler {
      */
     @ExceptionHandler(AccessDeniedException.class)
     public ProblemDetail manejarAccesoDenegado(AccessDeniedException ex) {
-        return problema(HttpStatus.FORBIDDEN, "Acceso denegado",
-                "No tiene permisos para realizar esta operación");
+        return problema(HttpStatus.FORBIDDEN, "titulo.acceso-denegado", "detalle.acceso-denegado");
     }
 
     /**
@@ -76,16 +88,16 @@ public class ManejadorGlobalExcepciones extends ResponseEntityExceptionHandler {
         for (ConstraintViolation<?> violacion : ex.getConstraintViolations()) {
             errores.putIfAbsent(ultimoNodo(violacion.getPropertyPath().toString()), violacion.getMessage());
         }
-        ProblemDetail problema = problema(HttpStatus.BAD_REQUEST, "Datos no válidos",
-                "La solicitud contiene datos no válidos");
+        ProblemDetail problema = problema(HttpStatus.BAD_REQUEST,
+                "titulo.datos-no-validos", "detalle.datos-no-validos");
         problema.setProperty("errores", errores);
         return problema;
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ProblemDetail manejarTipoArgumento(MethodArgumentTypeMismatchException ex) {
-        return problema(HttpStatus.BAD_REQUEST, "Parámetro no válido",
-                "Valor no válido para el parámetro '" + ex.getName() + "': " + ex.getValue());
+        return problema(HttpStatus.BAD_REQUEST, "titulo.parametro-no-valido", "detalle.parametro-no-valido",
+                ex.getName(), String.valueOf(ex.getValue()));
     }
 
     /**
@@ -94,15 +106,13 @@ public class ManejadorGlobalExcepciones extends ResponseEntityExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail manejarIntegridad(DataIntegrityViolationException ex) {
         LOG.warn("Violación de integridad no controlada: {}", ex.getMostSpecificCause().getMessage());
-        return problema(HttpStatus.CONFLICT, "Conflicto de integridad",
-                "La operación incumple una restricción de integridad de la base de datos");
+        return problema(HttpStatus.CONFLICT, "titulo.integridad", "detalle.integridad");
     }
 
     @ExceptionHandler(Exception.class)
     public ProblemDetail manejarInesperado(Exception ex) {
         LOG.error("Error no controlado", ex);
-        return problema(HttpStatus.INTERNAL_SERVER_ERROR, "Error interno",
-                "Se ha producido un error inesperado");
+        return problema(HttpStatus.INTERNAL_SERVER_ERROR, "titulo.error-interno", "detalle.error-interno");
     }
 
     /**
@@ -120,16 +130,28 @@ public class ManejadorGlobalExcepciones extends ResponseEntityExceptionHandler {
         ex.getBindingResult().getGlobalErrors()
                 .forEach(error -> errores.putIfAbsent(error.getObjectName(), error.getDefaultMessage()));
 
-        ProblemDetail problema = problema(HttpStatus.BAD_REQUEST, "Datos no válidos",
-                "La solicitud contiene datos no válidos");
+        ProblemDetail problema = problema(HttpStatus.BAD_REQUEST,
+                "titulo.datos-no-validos", "detalle.datos-no-validos");
         problema.setProperty("errores", errores);
         return ResponseEntity.badRequest().body(problema);
     }
 
-    private static ProblemDetail problema(HttpStatus estado, String titulo, String detalle) {
-        ProblemDetail problema = ProblemDetail.forStatusAndDetail(estado, detalle);
-        problema.setTitle(titulo);
+    private ProblemDetail problema(HttpStatus estado, String claveTitulo, PapertoryExcepcion ex) {
+        return problema(estado, claveTitulo, ex.getClave(), ex.getArgumentos());
+    }
+
+    private ProblemDetail problema(HttpStatus estado, String claveTitulo, String claveDetalle, Object... argumentos) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(estado, texto(claveDetalle, argumentos));
+        problema.setTitle(texto(claveTitulo));
         return problema;
+    }
+
+    /**
+     * Texto de la clave en el idioma de la petición. Si faltase la clave se devuelve ella misma:
+     * mejor un mensaje feo que un error 500 al construir otro error.
+     */
+    private String texto(String clave, Object... argumentos) {
+        return mensajes.getMessage(clave, argumentos, clave, LocaleContextHolder.getLocale());
     }
 
     private static String ultimoNodo(String ruta) {

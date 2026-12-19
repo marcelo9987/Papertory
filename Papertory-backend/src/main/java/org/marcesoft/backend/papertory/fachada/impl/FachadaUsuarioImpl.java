@@ -48,8 +48,7 @@ public class FachadaUsuarioImpl implements FachadaUsuario {
     public UsuarioDTO crear(CrearUsuarioDTO dto) {
         String correoNormalizado = dto.correo().trim().toLowerCase(Locale.ROOT);
         if (usuarioDAO.existePorCorreo(correoNormalizado)) {
-            throw new ConflictoEstadoExcepcion(
-                    "Ya existe un usuario registrado con el correo: " + correoNormalizado);
+            throw new ConflictoEstadoExcepcion("usuario.correo-duplicado", correoNormalizado);
         }
 
         Usuario usuario = new Usuario(
@@ -72,8 +71,7 @@ public class FachadaUsuarioImpl implements FachadaUsuario {
     public UsuarioDTO obtenerPorCorreo(String correo) {
         String correoNormalizado = correo.trim().toLowerCase(Locale.ROOT);
         Usuario usuario = usuarioDAO.buscarPorCorreo(correoNormalizado)
-                .orElseThrow(() -> new RecursoNoEncontradoExcepcion(
-                        "Usuario no encontrado con correo: " + correoNormalizado));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("usuario.no-encontrado-correo", correoNormalizado));
         return aDTO(usuario);
     }
 
@@ -96,13 +94,11 @@ public class FachadaUsuarioImpl implements FachadaUsuario {
         String correoNormalizado = dto.correo().trim().toLowerCase(Locale.ROOT);
 
         if (usuarioDAO.existePorCorreoExcluyendoId(correoNormalizado, idUsuario)) {
-            throw new ConflictoEstadoExcepcion(
-                    "Ya existe otro usuario registrado con el correo: " + correoNormalizado);
+            throw new ConflictoEstadoExcepcion("usuario.correo-duplicado-otro", correoNormalizado);
         }
 
         if (esUsuarioAutenticado(idUsuario) && (dto.rol() != RolUsuario.ADMIN || !dto.activo())) {
-            throw new ReglaNegocioExcepcion(
-                    "No puedes quitarte el rol de administrador ni desactivar tu propia cuenta");
+            throw new ReglaNegocioExcepcion("usuario.no-quitarse-admin");
         }
 
         usuario.setNombre(dto.nombre().trim());
@@ -122,7 +118,7 @@ public class FachadaUsuarioImpl implements FachadaUsuario {
     public void eliminarOAnonimizar(Long idUsuario) {
         Usuario usuario = buscarEntidad(idUsuario);
         if (esUsuarioAutenticado(idUsuario)) {
-            throw new ReglaNegocioExcepcion("No puedes eliminar tu propia cuenta");
+            throw new ReglaNegocioExcepcion("usuario.no-eliminarse");
         }
         if (!usuarioDAO.tieneMovimientos(idUsuario)) {
             usuarioDAO.eliminar(usuario);
@@ -149,10 +145,10 @@ public class FachadaUsuarioImpl implements FachadaUsuario {
         // Una contraseña de más de 72 bytes no puede ser la guardada (y BCrypt fallaría al compararla)
         if (ReglasContrasena.superaMaximoBytes(dto.contrasenaActual())
                 || !passwordEncoder.matches(dto.contrasenaActual(), usuario.getContrasena())) {
-            throw new ReglaNegocioExcepcion("La contraseña actual no es correcta");
+            throw new ReglaNegocioExcepcion("usuario.contrasena-actual-incorrecta");
         }
         if (dto.nuevaContrasena().equals(dto.contrasenaActual())) {
-            throw new ReglaNegocioExcepcion("La nueva contraseña debe ser distinta de la actual");
+            throw new ReglaNegocioExcepcion("usuario.contrasena-igual");
         }
 
         usuario.setContrasena(passwordEncoder.encode(dto.nuevaContrasena()));
@@ -181,8 +177,7 @@ public class FachadaUsuarioImpl implements FachadaUsuario {
 
     private Usuario buscarEntidad(Long idUsuario) {
         return usuarioDAO.buscarPorId(idUsuario)
-                .orElseThrow(() -> new RecursoNoEncontradoExcepcion(
-                        "Usuario no encontrado con id: " + idUsuario));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("usuario.no-encontrado", idUsuario));
     }
 
     private UsuarioDTO aDTO(Usuario usuario) {

@@ -5,11 +5,11 @@ package org.marcesoft.backend.papertory.excepcion;
  */
 public class ConflictoEstadoExcepcion extends PapertoryExcepcion {
 
-    public ConflictoEstadoExcepcion(String mensaje) {
-        super(mensaje);
+    public ConflictoEstadoExcepcion(String clave, Object... argumentos) {
+        super(clave, argumentos);
     }
 
-    public ConflictoEstadoExcepcion(String mensaje, Throwable causa) {
-        super(mensaje, causa);
+    public ConflictoEstadoExcepcion(Throwable causa, String clave, Object... argumentos) {
+        super(causa, clave, argumentos);
     }
 }

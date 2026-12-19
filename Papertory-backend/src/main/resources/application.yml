@@ -3,9 +3,15 @@ spring:
     name: papertory
 
   config:
-    # Secretos locales: .env en la raíz del proyecto (formato CLAVE=valor, ignorado por git).
+    # Secretos locales: .env en Papertory-backend/ (formato CLAVE=valor, ignorado por git; ver .env.example).
+    # La ruta es relativa al directorio de trabajo: hay que arrancar desde Papertory-backend/.
     # Las variables de entorno del sistema tienen prioridad sobre este fichero.
     import: optional:file:.env[.properties]
+
+  messages:
+    # Mensajes de error en messages.properties (castellano), messages_gl y messages_en (ver IdiomaConfig).
+    # Sin esto, para un idioma sin fichero se usaría el del sistema operativo en vez del castellano.
+    fallback-to-system-locale: false
 
   datasource:
     url: ${PAPERTORY_DB_URL:jdbc:postgresql://localhost:5432/papertory}

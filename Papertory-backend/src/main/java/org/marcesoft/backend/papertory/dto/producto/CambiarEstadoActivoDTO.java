@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
  * Datos para activar o desactivar un producto del catálogo.
  */
 public record CambiarEstadoActivoDTO(
-        @NotNull(message = "El estado activo es obligatorio")
+        @NotNull(message = "{validacion.activo.obligatorio}")
         Boolean activo
 ) {
 }

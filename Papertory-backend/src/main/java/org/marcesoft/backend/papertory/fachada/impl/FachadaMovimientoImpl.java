@@ -71,13 +71,12 @@ public class FachadaMovimientoImpl implements FachadaMovimiento {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public MovimientoDTO registrarAjusteSobreMovimiento(RegistrarAjusteMovimientoDTO dto, Long idUsuario) {
         if (!dto.tipo().esAjuste()) {
-            throw new ReglaNegocioExcepcion(
-                    "El tipo de movimiento para corregir otro movimiento debe ser ajuste_entrada o ajuste_salida");
+            throw new ReglaNegocioExcepcion("movimiento.tipo-ajuste");
         }
 
         Movimiento original = movimientoDAO.buscarPorId(dto.idMovimientoOriginal())
                 .orElseThrow(() -> new RecursoNoEncontradoExcepcion(
-                        "Movimiento original no encontrado con id: " + dto.idMovimientoOriginal()));
+                        "movimiento.original-no-encontrado", dto.idMovimientoOriginal()));
 
         Long idEventoHeredado = original.getEvento() != null ? original.getEvento().getIdEvento() : null;
 
@@ -95,8 +94,7 @@ public class FachadaMovimientoImpl implements FachadaMovimiento {
     @Transactional(readOnly = true)
     public MovimientoDTO obtenerPorId(Long idMovimiento) {
         Movimiento movimiento = movimientoDAO.buscarPorId(idMovimiento)
-                .orElseThrow(() -> new RecursoNoEncontradoExcepcion(
-                        "Movimiento no encontrado con id: " + idMovimiento));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("movimiento.no-encontrado", idMovimiento));
         return aDTO(movimiento);
     }
 
@@ -131,52 +129,44 @@ public class FachadaMovimientoImpl implements FachadaMovimiento {
                                            Integer cantidad,
                                            TipoMovimiento tipo) {
         if (idUsuario == null) {
-            throw new ReglaNegocioExcepcion("El usuario que registra el movimiento es obligatorio");
+            throw new ReglaNegocioExcepcion("movimiento.usuario-obligatorio");
         }
 
         Usuario usuario = usuarioDAO.buscarPorId(idUsuario)
-                .orElseThrow(() -> new RecursoNoEncontradoExcepcion(
-                        "Usuario no encontrado con id: " + idUsuario));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("usuario.no-encontrado", idUsuario));
 
         if (!usuario.estaActivo()) {
-            throw new ConflictoEstadoExcepcion(
-                    "Un usuario inactivo o anonimizado no puede registrar movimientos");
+            throw new ConflictoEstadoExcepcion("movimiento.usuario-inactivo");
         }
 
         // Bloqueo pesimista (SELECT ... FOR UPDATE) en la misma transacción READ COMMITTED
         Existencia existencia = existenciaDAO.buscarPorIdConBloqueo(idExistencia)
-                .orElseThrow(() -> new RecursoNoEncontradoExcepcion(
-                        "Existencia no encontrada con id: " + idExistencia));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("existencia.no-encontrada", idExistencia));
 
         Evento evento = null;
         if (idEvento != null) {
             evento = eventoDAO.buscarPorId(idEvento)
-                    .orElseThrow(() -> new RecursoNoEncontradoExcepcion(
-                            "Evento no encontrado con id: " + idEvento));
+                    .orElseThrow(() -> new RecursoNoEncontradoExcepcion("evento.no-encontrado", idEvento));
         }
 
         LocalDate hoy = LocalDate.now();
         LocalDate fecha = fechaSolicitada != null ? fechaSolicitada : hoy;
 
         if (fecha.isBefore(existencia.getFechaEntrada())) {
-            throw new ReglaNegocioExcepcion(
-                    "La fecha del movimiento (" + fecha + ") no puede ser anterior a la entrada del lote ("
-                            + existencia.getFechaEntrada() + ")");
+            throw new ReglaNegocioExcepcion("movimiento.fecha-anterior-entrada", fecha, existencia.getFechaEntrada());
         }
         if (fecha.isAfter(hoy)) {
-            throw new ReglaNegocioExcepcion("La fecha del movimiento no puede ser futura");
+            throw new ReglaNegocioExcepcion("movimiento.fecha-futura");
         }
 
         if (tipo.esDecremento()) {
             ExistenciaStock stock = existenciaDAO.buscarStockPorId(idExistencia)
                     .orElseThrow(() -> new RecursoNoEncontradoExcepcion(
-                            "Stock de existencia no encontrado para id: " + idExistencia));
+                            "movimiento.stock-no-encontrado", idExistencia));
 
             if (stock.getCantidadActual() - cantidad < 0) {
-                throw new ConflictoEstadoExcepcion(
-                        "Saldo insuficiente en existencia " + idExistencia
-                                + ": saldo actual = " + stock.getCantidadActual()
-                                + ", cantidad solicitada = " + cantidad);
+                throw new ConflictoEstadoExcepcion("movimiento.saldo-insuficiente",
+                        idExistencia, stock.getCantidadActual(), cantidad);
             }
         }
 
@@ -185,9 +175,7 @@ public class FachadaMovimientoImpl implements FachadaMovimiento {
             Movimiento guardado = movimientoDAO.insertar(movimiento);
             return aDTO(guardado);
         } catch (DataIntegrityViolationException ex) {
-            throw new ConflictoEstadoExcepcion(
-                    "No se pudo registrar el movimiento por restricción de integridad: " + ex.getMostSpecificCause().getMessage(),
-                    ex);
+            throw new ConflictoEstadoExcepcion(ex, "movimiento.integridad", ex.getMostSpecificCause().getMessage());
         }
     }
 

@@ -9,7 +9,7 @@ export const api = axios.create({
 });
 
 // Añade el token JWT y el idioma de la interfaz a cada petición
-// (el backend todavía no traduce sus mensajes, pero así ya le llega el idioma)
+// (el backend responde los mensajes de error en ese idioma)
 api.interceptors.request.use((config) => {
     const sesion = leerSesion();
     if (sesion) {

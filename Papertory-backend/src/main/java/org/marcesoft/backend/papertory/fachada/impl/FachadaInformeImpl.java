@@ -70,7 +70,7 @@ public class FachadaInformeImpl implements FachadaInforme {
     @Override
     public List<InformeStockProductoDTO> productosBajoUmbral(long umbral) {
         if (umbral < 0) {
-            throw new ReglaNegocioExcepcion("El umbral de stock no puede ser negativo");
+            throw new ReglaNegocioExcepcion("informe.umbral-negativo");
         }
         return construirStockPorProducto(productoDAO.listarActivos()).stream()
                 .filter(p -> p.stockTotal() <= umbral)
@@ -146,7 +146,7 @@ public class FachadaInformeImpl implements FachadaInforme {
         if (desde == null && hasta == null) {
             eventos = eventoDAO.listarTodos();
         } else if (desde == null || hasta == null) {
-            throw new ReglaNegocioExcepcion("Para filtrar por fechas se deben indicar 'desde' y 'hasta'");
+            throw new ReglaNegocioExcepcion("error.filtro.fechas-incompletas");
         } else {
             validarRango(desde, hasta);
             eventos = eventoDAO.buscarPorRangoFechas(desde, hasta);
@@ -157,7 +157,7 @@ public class FachadaInformeImpl implements FachadaInforme {
     @Override
     public InformeConsumoEventoDTO consumoPorEvento(Long idEvento) {
         Evento evento = eventoDAO.buscarPorId(idEvento)
-                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("Evento no encontrado con id: " + idEvento));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("evento.no-encontrado", idEvento));
         return construirConsumo(List.of(evento)).getFirst();
     }
 
@@ -194,7 +194,7 @@ public class FachadaInformeImpl implements FachadaInforme {
 
     private static void validarRango(LocalDate desde, LocalDate hasta) {
         if (desde != null && hasta != null && desde.isAfter(hasta)) {
-            throw new ReglaNegocioExcepcion("La fecha 'desde' no puede ser posterior a 'hasta'");
+            throw new ReglaNegocioExcepcion("informe.desde-posterior");
         }
     }
 

@@ -11,28 +11,28 @@ import java.math.BigDecimal;
  * Datos para crear o actualizar un producto de tipo material promocional.
  */
 public record GuardarMaterialPromocionalDTO(
-        @NotBlank(message = "El nombre del producto es obligatorio")
-        @Size(max = 100, message = "El nombre no puede superar los 100 caracteres")
+        @NotBlank(message = "{validacion.producto.nombre.obligatorio}")
+        @Size(max = 100, message = "{validacion.nombre.largo}")
         String nombre,
 
-        @NotBlank(message = "La descripción del producto es obligatoria")
-        @Size(max = 200, message = "La descripción no puede superar los 200 caracteres")
+        @NotBlank(message = "{validacion.producto.descripcion.obligatoria}")
+        @Size(max = 200, message = "{validacion.descripcion.larga}")
         String descripcion,
 
-        @NotBlank(message = "El código del producto es obligatorio")
-        @Size(max = 50, message = "El código no puede superar los 50 caracteres")
+        @NotBlank(message = "{validacion.producto.codigo.obligatorio}")
+        @Size(max = 50, message = "{validacion.codigo.largo}")
         String codigo,
 
-        @NotBlank(message = "El tipo de material promocional es obligatorio")
-        @Size(max = 50, message = "El tipo no puede superar los 50 caracteres")
+        @NotBlank(message = "{validacion.material.tipo.obligatorio}")
+        @Size(max = 50, message = "{validacion.tipo.largo}")
         String tipo,
 
-        @NotNull(message = "La anchura en milímetros es obligatoria")
-        @DecimalMin(value = "0.01", message = "La anchura debe ser mayor que cero")
+        @NotNull(message = "{validacion.ancho.obligatorio}")
+        @DecimalMin(value = "0.01", message = "{validacion.ancho.positivo}")
         BigDecimal ancho,
 
-        @NotNull(message = "La altura en milímetros es obligatoria")
-        @DecimalMin(value = "0.01", message = "La altura debe ser mayor que cero")
+        @NotNull(message = "{validacion.alto.obligatorio}")
+        @DecimalMin(value = "0.01", message = "{validacion.alto.positivo}")
         BigDecimal alto
 ) {
 }

@@ -10,23 +10,23 @@ import java.time.LocalDate;
  * Datos para registrar la recepción de una nueva existencia (remesa/lote).
  */
 public record CrearExistenciaDTO(
-        @NotNull(message = "El producto es obligatorio")
+        @NotNull(message = "{validacion.producto.obligatorio}")
         Long idProducto,
 
-        @NotNull(message = "La localización es obligatoria")
+        @NotNull(message = "{validacion.localizacion.obligatoria}")
         Long idLocalizacion,
 
-        @NotNull(message = "El proveedor es obligatorio")
+        @NotNull(message = "{validacion.proveedor.obligatorio}")
         Long idProveedor,
 
-        @PastOrPresent(message = "La fecha de entrada no puede ser futura")
+        @PastOrPresent(message = "{validacion.fecha-entrada.futura}")
         LocalDate fechaEntrada,
 
-        @PastOrPresent(message = "La fecha de apertura no puede ser futura")
+        @PastOrPresent(message = "{validacion.fecha-apertura.futura}")
         LocalDate fechaApertura,
 
-        @NotNull(message = "La cantidad inicial es obligatoria")
-        @Positive(message = "La cantidad inicial debe ser mayor que cero")
+        @NotNull(message = "{validacion.cantidad-inicial.obligatoria}")
+        @Positive(message = "{validacion.cantidad-inicial.positiva}")
         Integer cantidadInicial
 ) {
 }

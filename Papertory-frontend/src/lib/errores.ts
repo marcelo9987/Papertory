@@ -11,7 +11,7 @@ type ProblemDetail = {
 };
 
 export type ErrorApi = {
-    // Texto del backend (en castellano mientras el backend no se traduzca)
+    // Texto del backend, ya en el idioma de la interfaz (se lo indica la cabecera Accept-Language)
     mensaje: string;
     // Errores que genera el propio front: se muestran con t.errores[clave] en el idioma actual
     clave?: keyof Textos["errores"];

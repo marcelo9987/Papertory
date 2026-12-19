@@ -50,7 +50,7 @@ public class EventoControlador {
             return fachadaEvento.listarTodos();
         }
         if (desde == null || hasta == null) {
-            throw new ReglaNegocioExcepcion("Para filtrar por fechas se deben indicar 'desde' y 'hasta'");
+            throw new ReglaNegocioExcepcion("error.filtro.fechas-incompletas");
         }
         return fachadaEvento.buscarPorRangoFechas(desde, hasta);
     }

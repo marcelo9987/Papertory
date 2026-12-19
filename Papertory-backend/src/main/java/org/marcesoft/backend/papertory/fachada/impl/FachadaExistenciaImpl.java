@@ -51,26 +51,23 @@ public class FachadaExistenciaImpl implements FachadaExistencia {
     @Transactional
     public ExistenciaDTO registrarRecepcion(CrearExistenciaDTO dto) {
         Producto producto = productoDAO.buscarPorId(dto.idProducto())
-                .orElseThrow(() -> new RecursoNoEncontradoExcepcion(
-                        "Producto no encontrado con id: " + dto.idProducto()));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("producto.no-encontrado", dto.idProducto()));
 
         if (!producto.estaActivo()) {
-            throw new ConflictoEstadoExcepcion(
-                    "No se pueden registrar nuevas existencias de un producto inactivo");
+            throw new ConflictoEstadoExcepcion("existencia.producto-inactivo");
         }
 
         Localizacion localizacion = localizacionDAO.buscarPorId(dto.idLocalizacion())
                 .orElseThrow(() -> new RecursoNoEncontradoExcepcion(
-                        "Localización no encontrada con id: " + dto.idLocalizacion()));
+                        "localizacion.no-encontrada", dto.idLocalizacion()));
 
         Proveedor proveedor = proveedorDAO.buscarPorId(dto.idProveedor())
-                .orElseThrow(() -> new RecursoNoEncontradoExcepcion(
-                        "Proveedor no encontrado con id: " + dto.idProveedor()));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("proveedor.no-encontrado", dto.idProveedor()));
 
         LocalDate hoy = LocalDate.now();
         LocalDate fechaEntrada = dto.fechaEntrada() != null ? dto.fechaEntrada() : hoy;
         if (fechaEntrada.isAfter(hoy)) {
-            throw new ReglaNegocioExcepcion("La fecha de entrada no puede ser futura");
+            throw new ReglaNegocioExcepcion("existencia.fecha-entrada-futura");
         }
 
         if (dto.fechaApertura() != null) {
@@ -107,12 +104,10 @@ public class FachadaExistenciaImpl implements FachadaExistencia {
     @Transactional
     public ExistenciaDTO registrarApertura(Long idExistencia, RegistrarAperturaDTO dto) {
         Existencia existencia = existenciaDAO.buscarPorIdConBloqueo(idExistencia)
-                .orElseThrow(() -> new RecursoNoEncontradoExcepcion(
-                        "Existencia no encontrada con id: " + idExistencia));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("existencia.no-encontrada", idExistencia));
 
         if (existencia.getFechaApertura() != null) {
-            throw new ConflictoEstadoExcepcion(
-                    "La fecha de apertura ya está registrada y no puede modificarse");
+            throw new ConflictoEstadoExcepcion("existencia.apertura-ya-registrada");
         }
 
         validarRangoFechaApertura(dto.fechaApertura(), existencia.getFechaEntrada(), LocalDate.now());
@@ -126,8 +121,7 @@ public class FachadaExistenciaImpl implements FachadaExistencia {
     @Transactional(readOnly = true)
     public ExistenciaDTO obtenerPorId(Long idExistencia) {
         ExistenciaStock stock = existenciaDAO.buscarStockPorId(idExistencia)
-                .orElseThrow(() -> new RecursoNoEncontradoExcepcion(
-                        "Existencia no encontrada con id: " + idExistencia));
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("existencia.no-encontrada", idExistencia));
         return aDTO(stock);
     }
 
@@ -153,18 +147,17 @@ public class FachadaExistenciaImpl implements FachadaExistencia {
     @Transactional(readOnly = true)
     public long obtenerStockTotalPorProducto(Long idProducto) {
         if (productoDAO.buscarPorId(idProducto).isEmpty()) {
-            throw new RecursoNoEncontradoExcepcion("Producto no encontrado con id: " + idProducto);
+            throw new RecursoNoEncontradoExcepcion("producto.no-encontrado", idProducto);
         }
         return existenciaDAO.calcularStockTotalPorProducto(idProducto);
     }
 
     private void validarRangoFechaApertura(LocalDate fechaApertura, LocalDate fechaEntrada, LocalDate hoy) {
         if (fechaApertura.isBefore(fechaEntrada)) {
-            throw new ReglaNegocioExcepcion(
-                    "La fecha de apertura no puede ser anterior a la fecha de entrada (" + fechaEntrada + ")");
+            throw new ReglaNegocioExcepcion("existencia.apertura-anterior-entrada", fechaEntrada);
         }
         if (fechaApertura.isAfter(hoy)) {
-            throw new ReglaNegocioExcepcion("La fecha de apertura no puede ser futura");
+            throw new ReglaNegocioExcepcion("existencia.apertura-futura");
         }
     }
 

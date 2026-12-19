@@ -107,6 +107,8 @@ Pruebas incluidas en `src/test/java/org/marcesoft/backend/papertory/`:
 - `PapertoryIntegracionTest`: valida `ddl-auto: validate`, catálogo (`MaterialPromocional` y `Merchandising`), existencias, fecha de apertura única, movimientos, ajustes con herencia de evento, anonimización, JWT y RBAC (`@WithMockUser`).
 - `ApiRestIntegracionTest`: API REST extremo a extremo con MockMvc y JWT real (login, 401/403/400/404/409, RBAC admin/operador, flujo recepción → salida → ajuste → devolución, anonimización, cambio de la contraseña propia).
 - `CatalogoApiIntegracionTest`: edición, listados con filtros (VAT, tipo, código, rango de fechas de eventos) y borrado de proveedores, localizaciones, eventos y productos, incluido el 409 si tienen existencias o movimientos asociados.
+- `IdiomaApiIntegracionTest`: los errores en castellano, gallego e inglés según `Accept-Language` (login, 404 con argumentos, validación, 401 y 403).
+- `MensajesTest`: los tres `messages*.properties` tienen las mismas claves y huecos.
 - `InformeApiIntegracionTest`: informes de stock, stock bajo, localizaciones, movimientos por período y consumo por evento sobre un escenario conocido.
 - `ConcurrenciaStockAceptacionTest`: verifica la prueba de aceptación de `main.pdf` (saldo inicial `10`, dos salidas concurrentes de `7` y `5` → exactamente una tiene éxito y otra falla con `ConflictoEstadoExcepcion`, dejando saldo `3` o `5`).
 
@@ -145,6 +147,12 @@ docker compose logs -f app
 Todas las rutas salvo `POST /api/auth/login` (y `/actuator/health`) requieren la cabecera
 `Authorization: Bearer <token>`. Los errores se devuelven como `application/problem+json` (RFC 9457);
 los de validación incluyen la propiedad `errores` (campo → mensaje).
+
+Los textos de error (`title`, `detail` y `errores`) salen en el idioma de la cabecera `Accept-Language`:
+castellano (por defecto, también para idiomas no admitidos), gallego (`gl`) o inglés (`en`), en
+`src/main/resources/messages.properties`, `messages_gl.properties` y `messages_en.properties`. Las excepciones
+de dominio llevan la clave del mensaje y sus argumentos (`new ConflictoEstadoExcepcion("producto.con-existencias")`),
+y las anotaciones de validación la clave entre llaves (`message = "{validacion.nombre.obligatorio}"`).
 
 | Código | Causa |
 |---|---|
@@ -203,4 +211,5 @@ crea el administrador solo si la tabla `usuario` está vacía. Después, borra l
 3. **DTOs (`dto/`)**: define o actualiza los `record` de entrada (con anotaciones `jakarta.validation`) y salida.
 4. **Fachada (`fachada/` + `fachada/impl/`)**: encapsula la transacción (`@Transactional`), las reglas de negocio y el control RBAC (`@PreAuthorize`).
 5. **Controlador (`controlador/`)**: delega exclusivamente en la fachada; sin lógica de negocio ni acceso a DAOs.
+   Los mensajes de error nuevos van en los tres `messages*.properties` (`MensajesTest` comprueba que no falte ninguno).
 6. **Pruebas (`src/test/...`)**: añade casos en `PapertoryIntegracionTest` o una nueva clase `*Test` usando sufijos únicos (`UUID`) para no colisionar con restricciones `UNIQUE` en `papertory_test`.

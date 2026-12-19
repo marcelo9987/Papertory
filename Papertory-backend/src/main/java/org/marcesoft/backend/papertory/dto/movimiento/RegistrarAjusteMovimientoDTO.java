@@ -12,17 +12,17 @@ import java.time.LocalDate;
  * Hereda automáticamente la existencia y el evento (si lo tuviera) del movimiento original.
  */
 public record RegistrarAjusteMovimientoDTO(
-        @NotNull(message = "El movimiento original a corregir es obligatorio")
+        @NotNull(message = "{validacion.ajuste.original.obligatorio}")
         Long idMovimientoOriginal,
 
-        @PastOrPresent(message = "La fecha del ajuste no puede ser futura")
+        @PastOrPresent(message = "{validacion.ajuste.fecha.futura}")
         LocalDate fecha,
 
-        @NotNull(message = "La cantidad del ajuste es obligatoria")
-        @Positive(message = "La cantidad del ajuste debe ser mayor que cero")
+        @NotNull(message = "{validacion.ajuste.cantidad.obligatoria}")
+        @Positive(message = "{validacion.ajuste.cantidad.positiva}")
         Integer cantidad,
 
-        @NotNull(message = "El tipo de ajuste es obligatorio (ajuste_entrada o ajuste_salida)")
+        @NotNull(message = "{validacion.ajuste.tipo.obligatorio}")
         TipoMovimiento tipo
 ) {
 }

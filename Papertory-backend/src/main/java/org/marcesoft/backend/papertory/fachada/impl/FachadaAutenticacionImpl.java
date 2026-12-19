@@ -38,14 +38,14 @@ public class FachadaAutenticacionImpl implements FachadaAutenticacion {
     public RespuestaLoginDTO autenticar(SolicitudLoginDTO solicitud) {
         String correoNormalizado = solicitud.correo().trim().toLowerCase(Locale.ROOT);
         Usuario usuario = usuarioDAO.buscarPorCorreo(correoNormalizado)
-                .orElseThrow(() -> new AutenticacionExcepcion("Credenciales inválidas"));
+                .orElseThrow(() -> new AutenticacionExcepcion("auth.credenciales"));
 
         if (!usuario.estaActivo()) {
-            throw new AutenticacionExcepcion("La cuenta de usuario está desactivada o anonimizada");
+            throw new AutenticacionExcepcion("auth.cuenta-desactivada");
         }
 
         if (!passwordEncoder.matches(solicitud.contrasena(), usuario.getContrasena())) {
-            throw new AutenticacionExcepcion("Credenciales inválidas");
+            throw new AutenticacionExcepcion("auth.credenciales");
         }
 
         String token = jwtServicio.generarToken(usuario);
