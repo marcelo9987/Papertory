@@ -52,10 +52,13 @@ Variables de entorno (*Environment*), con los valores de `.env.neon`:
 | `PAPERTORY_DB_PASSWORD` | Contraseña de `papertory_app` |
 | `PAPERTORY_JWT_SECRETO` | Clave HMAC en Base64 (distinta de la de local) |
 | `PAPERTORY_ADMIN_CORREO` / `PAPERTORY_ADMIN_CONTRASENA` | Primer administrador; solo se usa si no hay usuarios |
-| `JAVA_TOOL_OPTIONS` | `-XX:MaxRAMPercentage=60 -XX:+UseSerialGC -Xss512k` (que la JVM quepa en 512 MB) |
+| `JAVA_TOOL_OPTIONS` | `-XX:MaxRAMPercentage=60 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1` (que la JVM quepa en 512 MB y arranque antes) |
 
 `PORT` no hace falta: Render la define y el backend la usa (`server.port: ${PORT:8080}`).
 Probado en local con `-XX:MaxRAM=512m`: arranca en ~10 s y la JVM ocupa ~350 MB.
+En Render la CPU gratuita es muy poca: el primer arranque tardó 104 s. `-XX:TieredStopAtLevel=1` (solo el compilador
+rápido C1) lo reduce a la mitad (medido en local con `--cpus 0.2`: 185 s → 90 s), a costa de algo de rendimiento
+sostenido que en esta aplicación no se nota.
 
 Tras el primer arranque: entrar con el administrador, cambiar su contraseña en **/perfil** (y, si se quiere, el
 correo en **/usuarios**) y **borrar `PAPERTORY_ADMIN_CONTRASENA` de Render**.
