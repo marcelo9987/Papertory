@@ -1,0 +1,9 @@
+.perfil-nota {
+  margin: 1rem 0 0;
+}
+
+/* Los tres campos de contraseña, uno debajo de otro */
+.perfil-contrasena .formulario {
+  grid-template-columns: 1fr;
+  max-width: 360px;
+}

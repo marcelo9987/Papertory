@@ -2,6 +2,7 @@ package org.marcesoft.backend.papertory.fachada;
 
 import jakarta.validation.Valid;
 import org.marcesoft.backend.papertory.dto.usuario.ActualizarUsuarioDTO;
+import org.marcesoft.backend.papertory.dto.usuario.CambiarContrasenaDTO;
 import org.marcesoft.backend.papertory.dto.usuario.CrearUsuarioDTO;
 import org.marcesoft.backend.papertory.dto.usuario.UsuarioDTO;
 
@@ -29,4 +30,10 @@ public interface FachadaUsuario {
      * Si posee historial, lo desactiva y anonimiza preservando el rastro de auditoría.
      */
     void eliminarOAnonimizar(Long idUsuario);
+
+    /**
+     * Cambia la contraseña del usuario autenticado, comprobando antes la actual.
+     * Disponible para cualquier rol.
+     */
+    void cambiarContrasenaPropia(@Valid CambiarContrasenaDTO dto);
 }

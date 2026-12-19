@@ -63,6 +63,18 @@
   border-top: 1px solid var(--borde);
 }
 
+/* El nombre lleva a la ficha propia (/perfil) */
+.menu-perfil {
+  font-weight: 700;
+  border-radius: 6px;
+}
+
+.menu-perfil:hover,
+.menu-perfil.activo {
+  color: var(--primario);
+  text-decoration: underline;
+}
+
 .menu-usuario span {
   color: var(--texto-suave);
   font-size: 0.85rem;

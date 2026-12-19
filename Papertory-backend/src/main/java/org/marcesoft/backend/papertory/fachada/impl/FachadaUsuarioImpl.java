@@ -2,6 +2,7 @@ package org.marcesoft.backend.papertory.fachada.impl;
 
 import org.marcesoft.backend.papertory.dao.UsuarioDAO;
 import org.marcesoft.backend.papertory.dto.usuario.ActualizarUsuarioDTO;
+import org.marcesoft.backend.papertory.dto.usuario.CambiarContrasenaDTO;
 import org.marcesoft.backend.papertory.dto.usuario.CrearUsuarioDTO;
 import org.marcesoft.backend.papertory.dto.usuario.UsuarioDTO;
 import org.marcesoft.backend.papertory.excepcion.ConflictoEstadoExcepcion;
@@ -11,6 +12,8 @@ import org.marcesoft.backend.papertory.fachada.FachadaUsuario;
 import org.marcesoft.backend.papertory.modelo.Usuario;
 import org.marcesoft.backend.papertory.modelo.enums.RolUsuario;
 import org.marcesoft.backend.papertory.seguridad.UsuarioPrincipal;
+import org.marcesoft.backend.papertory.validacion.ReglasContrasena;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -131,6 +134,37 @@ public class FachadaUsuarioImpl implements FachadaUsuario {
         usuario.setCorreo("anonimizado+" + idUsuario + "@invalid.example");
         usuario.setContrasena(passwordEncoder.encode(UUID.randomUUID().toString()));
         usuarioDAO.guardar(usuario);
+    }
+
+    /**
+     * El usuario se toma de la sesión, nunca de la petición: así cada uno solo puede cambiar la suya.
+     * Una contraseña actual incorrecta devuelve 400 y no 401, para que el front no cierre la sesión.
+     */
+    @Override
+    @Transactional
+    @PreAuthorize("isAuthenticated()")
+    public void cambiarContrasenaPropia(CambiarContrasenaDTO dto) {
+        Usuario usuario = buscarEntidad(idUsuarioAutenticado());
+
+        // Una contraseña de más de 72 bytes no puede ser la guardada (y BCrypt fallaría al compararla)
+        if (ReglasContrasena.superaMaximoBytes(dto.contrasenaActual())
+                || !passwordEncoder.matches(dto.contrasenaActual(), usuario.getContrasena())) {
+            throw new ReglaNegocioExcepcion("La contraseña actual no es correcta");
+        }
+        if (dto.nuevaContrasena().equals(dto.contrasenaActual())) {
+            throw new ReglaNegocioExcepcion("La nueva contraseña debe ser distinta de la actual");
+        }
+
+        usuario.setContrasena(passwordEncoder.encode(dto.nuevaContrasena()));
+        usuarioDAO.guardar(usuario);
+    }
+
+    private Long idUsuarioAutenticado() {
+        Authentication autenticacion = SecurityContextHolder.getContext().getAuthentication();
+        if (autenticacion != null && autenticacion.getPrincipal() instanceof UsuarioPrincipal principal) {
+            return principal.getIdUsuario();
+        }
+        throw new AccessDeniedException("No hay un usuario autenticado");
     }
 
     /**

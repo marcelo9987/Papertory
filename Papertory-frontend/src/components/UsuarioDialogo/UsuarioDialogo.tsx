@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { actualizarUsuario, crearUsuario } from "@/lib/api/usuarios";
 import { ErrorApi, leerError } from "@/lib/errores";
+import { bytesUtf8, MAXIMO_BYTES, MINIMO_CARACTERES } from "@/lib/contrasena";
 import { Dialogo, ErrorCampo } from "@/components/Dialogo/Dialogo";
 import { RolUsuario, Usuario } from "@/types";
 import { useIdioma } from "@/context/IdiomaContext";
@@ -15,12 +16,6 @@ type Props = {
     onCerrar: () => void;
     onGuardado: (usuario: Usuario) => void;
 };
-
-// Límites de la contraseña (los mismos que el backend, ver ReglasContrasena.java).
-// BCrypt admite como máximo 72 bytes en UTF-8: las tildes, la ñ y otros símbolos ocupan más de uno.
-const MINIMO_CARACTERES = 8;
-const MAXIMO_BYTES = 72;
-const bytesUtf8 = (texto: string) => new TextEncoder().encode(texto).length;
 
 // Ventana modal para crear o editar un usuario
 export const UsuarioDialogo = ({ usuario, esPropio = false, onCerrar, onGuardado }: Props) => {

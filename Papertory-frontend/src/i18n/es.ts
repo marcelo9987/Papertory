@@ -360,6 +360,17 @@ export const es = {
             + "y menos si lleva tildes, ñ u otros símbolos especiales",
         noCoinciden: "Las contraseñas no coinciden",
     },
+
+    perfil: {
+        titulo: "Mi perfil",
+        subtitulo: "Tus datos y tu contraseña",
+        datos: "Tus datos",
+        cambiarDatosAdmin: "Para cambiar tu nombre o tu correo, ve a",
+        cambiarDatosOperador: "Si tu nombre o tu correo no son correctos, pídele a un administrador que los cambie.",
+        cambiarContrasena: "Cambiar contraseña",
+        contrasenaActual: "Contraseña actual",
+        contrasenaCambiada: "Contraseña cambiada. La próxima vez que inicies sesión, usa la nueva.",
+    },
 };
 
 export type Textos = typeof es;

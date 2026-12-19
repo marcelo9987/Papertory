@@ -134,6 +134,39 @@ class ApiRestIntegracionTest extends ApiRestTestBase {
         conToken(get("/api/usuarios"), tokenAdmin).andExpect(status().isOk());
     }
 
+    @Test
+    void operadorCambiaSuContrasenaSabiendoLaActual() throws Exception {
+        String correo = "cambio-" + sufijo + "@papertory.test";
+        conToken(post("/api/usuarios"), tokenAdmin, Map.of(
+                "nombre", "Cambio " + sufijo, "correo", correo, "contrasena", CONTRASENA, "rol", "OPERADOR"))
+                .andExpect(status().isCreated());
+        String tokenOperador = login(correo, CONTRASENA);
+
+        // Con la actual incorrecta: 400 (no 401, para que el front no cierre la sesión)
+        conToken(put("/api/usuarios/yo/contrasena"), tokenOperador,
+                Map.of("contrasenaActual", "no-es-esta", "nuevaContrasena", "contrasena-nueva"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("La contraseña actual no es correcta"));
+        conToken(put("/api/usuarios/yo/contrasena"), tokenOperador,
+                Map.of("contrasenaActual", CONTRASENA, "nuevaContrasena", CONTRASENA))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("La nueva contraseña debe ser distinta de la actual"));
+        conToken(put("/api/usuarios/yo/contrasena"), tokenOperador,
+                Map.of("contrasenaActual", CONTRASENA, "nuevaContrasena", "corta"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores.nuevaContrasena").exists());
+
+        conToken(put("/api/usuarios/yo/contrasena"), tokenOperador,
+                Map.of("contrasenaActual", CONTRASENA, "nuevaContrasena", "contrasena-nueva"))
+                .andExpect(status().isNoContent());
+
+        // La anterior ya no vale y la nueva sí
+        mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of("correo", correo, "contrasena", CONTRASENA))))
+                .andExpect(status().isUnauthorized());
+        login(correo, "contrasena-nueva");
+    }
+
     // ---------------------------------------------------------------- Validación y errores
 
     @Test

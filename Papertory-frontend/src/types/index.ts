@@ -49,6 +49,12 @@ export type ActualizarUsuario = {
     activo: boolean;
 };
 
+// Cambio de la contraseña propia: se exige la actual
+export type CambiarContrasena = {
+    contrasenaActual: string;
+    nuevaContrasena: string;
+};
+
 // ---- Catálogos ----
 
 export type Producto = {

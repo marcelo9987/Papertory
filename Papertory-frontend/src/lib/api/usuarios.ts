@@ -1,7 +1,16 @@
 import { api } from "@/lib/api/axios";
-import { ActualizarUsuario, CrearUsuario, Usuario } from "@/types";
+import { ActualizarUsuario, CambiarContrasena, CrearUsuario, Usuario } from "@/types";
 
-// Gestión de usuarios: todas estas rutas exigen rol de administrador
+// Datos y contraseña del usuario de la sesión: para cualquier rol
+
+export const getYo = async () => (await api.get<Usuario>("/usuarios/yo")).data;
+
+// Con la contraseña actual incorrecta el backend devuelve 400 (no 401, que cerraría la sesión)
+export const cambiarContrasena = async (datos: CambiarContrasena) => {
+    await api.put("/usuarios/yo/contrasena", datos);
+};
+
+// Gestión de usuarios: el resto de rutas exigen rol de administrador
 
 export const getUsuarios = async (soloActivos = false) =>
     (await api.get<Usuario[]>("/usuarios", { params: { soloActivos } })).data;

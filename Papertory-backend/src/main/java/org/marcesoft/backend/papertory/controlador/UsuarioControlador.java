@@ -3,6 +3,7 @@ package org.marcesoft.backend.papertory.controlador;
 import jakarta.validation.Valid;
 import org.marcesoft.backend.papertory.dto.movimiento.MovimientoDTO;
 import org.marcesoft.backend.papertory.dto.usuario.ActualizarUsuarioDTO;
+import org.marcesoft.backend.papertory.dto.usuario.CambiarContrasenaDTO;
 import org.marcesoft.backend.papertory.dto.usuario.CrearUsuarioDTO;
 import org.marcesoft.backend.papertory.dto.usuario.UsuarioDTO;
 import org.marcesoft.backend.papertory.fachada.FachadaMovimiento;
@@ -47,6 +48,15 @@ public class UsuarioControlador {
     public UsuarioDTO yo(@AuthenticationPrincipal UsuarioPrincipal principal) {
         return new UsuarioDTO(principal.getIdUsuario(), principal.getNombre(), principal.getUsername(),
                 principal.getRol(), principal.isEnabled());
+    }
+
+    /**
+     * Cambio de la contraseña propia, accesible para cualquier rol.
+     */
+    @PutMapping("/yo/contrasena")
+    public ResponseEntity<Void> cambiarContrasena(@Valid @RequestBody CambiarContrasenaDTO dto) {
+        fachadaUsuario.cambiarContrasenaPropia(dto);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping

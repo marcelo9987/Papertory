@@ -156,7 +156,7 @@ los de validación incluyen la propiedad `errores` (campo → mensaje).
 | Recurso | Endpoints | Escritura |
 |---|---|---|
 | Autenticación | `POST /api/auth/login` | pública |
-| Usuarios | `GET /api/usuarios[?soloActivos=true]`, `GET /yo`, `GET /{id}`, `GET /{id}/movimientos`, `POST`, `PUT /{id}`, `DELETE /{id}` (borra o anonimiza) | admin (`/yo`: cualquiera) |
+| Usuarios | `GET /api/usuarios[?soloActivos=true]`, `GET /yo`, `PUT /yo/contrasena`, `GET /{id}`, `GET /{id}/movimientos`, `POST`, `PUT /{id}`, `DELETE /{id}` (borra o anonimiza) | admin (`/yo` y `/yo/contrasena`: cualquiera) |
 | Proveedores | `GET /api/proveedores[?vatid=]`, `GET /{id}`, `POST`, `PUT /{id}`, `DELETE /{id}` | admin |
 | Localizaciones | `GET /api/localizaciones`, `GET /{id}`, `GET /{id}/existencias`, `POST`, `PUT /{id}`, `DELETE /{id}` | admin |
 | Eventos | `GET /api/eventos[?desde=&hasta=]`, `GET /{id}`, `GET /{id}/movimientos`, `POST`, `PUT /{id}`, `DELETE /{id}` | admin |

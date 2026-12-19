@@ -50,7 +50,8 @@ src/
 │       ├── proveedores/       # Gestión en ventana modal (solo admin)
 │       ├── localizaciones/    #   "
 │       ├── eventos/           #   "
-│       └── usuarios/          #   "
+│       ├── usuarios/          #   "
+│       └── perfil/            # Datos propios y cambio de la contraseña propia (cualquier rol)
 ├── components/                # Menu, ProductoForm, TablaMovimientos, Dialogo (ventana modal común), *Dialogo,
 │                              # MensajeError (errores con su gato de http.cat)...
 ├── context/
@@ -92,5 +93,4 @@ navegador (avisos de campo obligatorio, formato de `<input type="date">`), que v
 ## Pendiente
 
 - Traducir los mensajes de error del backend (`MessageSource` + `Accept-Language`).
-- Ficha del propio usuario y cambio de contraseña (`GET /api/usuarios/yo`).
 - Pruebas automáticas.

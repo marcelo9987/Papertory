@@ -349,4 +349,15 @@ export const en: Textos = {
             + "and fewer if it contains accents, ñ or other special symbols",
         noCoinciden: "The passwords do not match",
     },
+
+    perfil: {
+        titulo: "My profile",
+        subtitulo: "Your details and password",
+        datos: "Your details",
+        cambiarDatosAdmin: "To change your name or email, go to",
+        cambiarDatosOperador: "If your name or email is wrong, ask an administrator to change it.",
+        cambiarContrasena: "Change password",
+        contrasenaActual: "Current password",
+        contrasenaCambiada: "Password changed. Use the new one next time you sign in.",
+    },
 };

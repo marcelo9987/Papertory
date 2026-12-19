@@ -54,7 +54,10 @@ export const Menu = () => {
 
             {sesion &&
                 <div className="menu-usuario">
-                    <strong>{sesion.nombre}</strong>
+                    <Link href="/perfil" title={t.perfil.titulo}
+                          className={`menu-perfil ${estaActivo("/perfil") ? "activo" : ""}`}>
+                        {sesion.nombre}
+                    </Link>
                     <span>{t.enums.rol[sesion.rol]}</span>
                     <SelectorIdioma/>
                     <button className="boton-secundario boton-pequeno" onClick={cerrarSesion}>

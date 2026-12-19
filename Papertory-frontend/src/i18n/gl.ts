@@ -349,4 +349,15 @@ export const gl: Textos = {
             + "e menos se leva tiles, ñ ou outros símbolos especiais",
         noCoinciden: "Os contrasinais non coinciden",
     },
+
+    perfil: {
+        titulo: "O meu perfil",
+        subtitulo: "Os teus datos e o teu contrasinal",
+        datos: "Os teus datos",
+        cambiarDatosAdmin: "Para cambiar o teu nome ou o teu correo, vai a",
+        cambiarDatosOperador: "Se o teu nome ou o teu correo non son correctos, pídelle a un administrador que os cambie.",
+        cambiarContrasena: "Cambiar contrasinal",
+        contrasenaActual: "Contrasinal actual",
+        contrasenaCambiada: "Contrasinal cambiado. A próxima vez que inicies sesión, usa o novo.",
+    },
 };
