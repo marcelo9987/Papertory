@@ -38,8 +38,11 @@ src/
 │       ├── existencias/       # Lotes, recepción de mercancía y fecha de apertura
 │       ├── movimientos/       # Listado, registro y corrección con ajustes
 │       ├── informes/          # Stock, localizaciones, movimientos por período y por evento
-│       └── usuarios/          # Gestión de usuarios en ventana modal (solo admin)
-├── components/                # Menu, ProductoForm, TablaMovimientos, informes...
+│       ├── proveedores/       # Gestión en ventana modal (solo admin)
+│       ├── localizaciones/    #   "
+│       ├── eventos/           #   "
+│       └── usuarios/          #   "
+├── components/                # Menu, ProductoForm, TablaMovimientos, Dialogo (ventana modal común), *Dialogo...
 ├── context/AuthContext.tsx    # Sesión: login, logout, rol
 ├── lib/
 │   ├── api/                   # Una función por endpoint del backend
@@ -52,5 +55,5 @@ src/
 
 ## Pendiente
 
-Pantallas de gestión de proveedores, localizaciones y eventos (solo admin). La API ya las
-tiene; los formularios actuales solo los usan como desplegables.
+- Ficha del propio usuario y cambio de contraseña (`GET /api/usuarios/yo`).
+- Pruebas automáticas.

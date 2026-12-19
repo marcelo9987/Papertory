@@ -1,7 +1,9 @@
 'use client';
 
 import { FormEvent, Suspense, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
 import { registrarRecepcion } from "@/lib/api/existencias";
 import { getLocalizaciones, getProveedores } from "@/lib/api/catalogos";
 import { getProductos } from "@/lib/api/productos";
@@ -12,6 +14,7 @@ import { Estado } from "@/components/Estado/Estado";
 
 const FormularioRecepcion = () => {
     const router = useRouter();
+    const { esAdmin } = useAuth();
     // Desde el detalle de un producto se llega con ?idProducto=N
     const parametros = useSearchParams();
 
@@ -63,8 +66,11 @@ const FormularioRecepcion = () => {
 
             {faltanDatos &&
                 <div className="mensaje mensaje-error">
-                    Antes de registrar una recepción tiene que existir al menos una localización y un proveedor.
-                    Pide a un administrador que los dé de alta.
+                    Antes de registrar una recepción tiene que existir al menos una localización y un proveedor.{" "}
+                    {esAdmin
+                        ? <>Puedes darlos de alta en <Link href="/localizaciones">Localizaciones</Link> y{" "}
+                            <Link href="/proveedores">Proveedores</Link>.</>
+                        : "Pide a un administrador que los dé de alta."}
                 </div>
             }
 

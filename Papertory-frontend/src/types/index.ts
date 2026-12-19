@@ -99,6 +99,8 @@ export type Localizacion = {
     descripcion: string;
 };
 
+export type GuardarLocalizacion = Omit<Localizacion, "idLocalizacion">;
+
 export type Proveedor = {
     idProveedor: number;
     nombre: string;
@@ -109,11 +111,15 @@ export type Proveedor = {
     vatid: string;
 };
 
+export type GuardarProveedor = Omit<Proveedor, "idProveedor">;
+
 export type Evento = {
     idEvento: number;
     nombre: string;
     fecha: string;
 };
+
+export type GuardarEvento = Omit<Evento, "idEvento">;
 
 // ---- Existencias y movimientos ----
 

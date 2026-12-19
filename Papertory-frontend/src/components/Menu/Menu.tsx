@@ -16,6 +16,9 @@ const ENLACES = [
 
 // Solo visibles para administradores
 const ENLACES_ADMIN = [
+    { href: "/proveedores", texto: "Proveedores" },
+    { href: "/localizaciones", texto: "Localizaciones" },
+    { href: "/eventos", texto: "Eventos" },
     { href: "/usuarios", texto: "Usuarios" },
 ];
 
