@@ -88,6 +88,52 @@ class ApiRestIntegracionTest extends ApiRestTestBase {
         conToken(get("/api/productos"), token).andExpect(status().isUnauthorized());
     }
 
+    @Test
+    void contrasenaDeMasDe72BytesDevuelve400YNo500() throws Exception {
+        // BCrypt admite como máximo 72 bytes: justo en el límite se acepta y se puede iniciar sesión
+        String correo = "contrasena-larga-" + sufijo + "@papertory.test";
+        String deSetentaYDos = "a".repeat(72);
+        long id = idDe(conToken(post("/api/usuarios"), tokenAdmin, Map.of(
+                "nombre", "Larga " + sufijo, "correo", correo, "contrasena", deSetentaYDos, "rol", "OPERADOR"))
+                .andExpect(status().isCreated()));
+        login(correo, deSetentaYDos);
+
+        conToken(post("/api/usuarios"), tokenAdmin, Map.of(
+                "nombre", "Larga 2 " + sufijo, "correo", "otra-" + correo, "contrasena", "a".repeat(73), "rol", "OPERADOR"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores.contrasena").exists());
+
+        // El límite es en bytes: 40 eñes son 40 caracteres, pero 80 bytes en UTF-8
+        conToken(put("/api/usuarios/" + id), tokenAdmin, Map.of(
+                "nombre", "Larga " + sufijo, "correo", correo, "nuevaContrasena", "ñ".repeat(40),
+                "rol", "OPERADOR", "activo", true))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores.nuevaContrasena").exists());
+    }
+
+    @Test
+    void administradorNoPuedeEliminarseDesactivarseNiQuitarseElRol() throws Exception {
+        long idAdmin = idDe(conToken(get("/api/usuarios/yo"), tokenAdmin));
+        String nombre = "Admin " + sufijo;
+
+        conToken(delete("/api/usuarios/" + idAdmin), tokenAdmin)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("No puedes eliminar tu propia cuenta"));
+        conToken(put("/api/usuarios/" + idAdmin), tokenAdmin,
+                Map.of("nombre", nombre, "correo", correoAdmin, "rol", "OPERADOR", "activo", true))
+                .andExpect(status().isBadRequest());
+        conToken(put("/api/usuarios/" + idAdmin), tokenAdmin,
+                Map.of("nombre", nombre, "correo", correoAdmin, "rol", "ADMIN", "activo", false))
+                .andExpect(status().isBadRequest());
+
+        // El resto de sus datos sí puede cambiarlos, y sigue pudiendo usar su token
+        conToken(put("/api/usuarios/" + idAdmin), tokenAdmin,
+                Map.of("nombre", nombre + " editado", "correo", correoAdmin, "rol", "ADMIN", "activo", true))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nombre").value(nombre + " editado"));
+        conToken(get("/api/usuarios"), tokenAdmin).andExpect(status().isOk());
+    }
+
     // ---------------------------------------------------------------- Validación y errores
 
     @Test

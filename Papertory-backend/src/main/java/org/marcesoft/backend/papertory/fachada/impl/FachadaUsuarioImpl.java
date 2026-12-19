@@ -6,9 +6,14 @@ import org.marcesoft.backend.papertory.dto.usuario.CrearUsuarioDTO;
 import org.marcesoft.backend.papertory.dto.usuario.UsuarioDTO;
 import org.marcesoft.backend.papertory.excepcion.ConflictoEstadoExcepcion;
 import org.marcesoft.backend.papertory.excepcion.RecursoNoEncontradoExcepcion;
+import org.marcesoft.backend.papertory.excepcion.ReglaNegocioExcepcion;
 import org.marcesoft.backend.papertory.fachada.FachadaUsuario;
 import org.marcesoft.backend.papertory.modelo.Usuario;
+import org.marcesoft.backend.papertory.modelo.enums.RolUsuario;
+import org.marcesoft.backend.papertory.seguridad.UsuarioPrincipal;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -92,6 +97,11 @@ public class FachadaUsuarioImpl implements FachadaUsuario {
                     "Ya existe otro usuario registrado con el correo: " + correoNormalizado);
         }
 
+        if (esUsuarioAutenticado(idUsuario) && (dto.rol() != RolUsuario.ADMIN || !dto.activo())) {
+            throw new ReglaNegocioExcepcion(
+                    "No puedes quitarte el rol de administrador ni desactivar tu propia cuenta");
+        }
+
         usuario.setNombre(dto.nombre().trim());
         usuario.setCorreo(correoNormalizado);
         usuario.setRol(dto.rol());
@@ -108,6 +118,9 @@ public class FachadaUsuarioImpl implements FachadaUsuario {
     @Transactional
     public void eliminarOAnonimizar(Long idUsuario) {
         Usuario usuario = buscarEntidad(idUsuario);
+        if (esUsuarioAutenticado(idUsuario)) {
+            throw new ReglaNegocioExcepcion("No puedes eliminar tu propia cuenta");
+        }
         if (!usuarioDAO.tieneMovimientos(idUsuario)) {
             usuarioDAO.eliminar(usuario);
             return;
@@ -118,6 +131,18 @@ public class FachadaUsuarioImpl implements FachadaUsuario {
         usuario.setCorreo("anonimizado+" + idUsuario + "@invalid.example");
         usuario.setContrasena(passwordEncoder.encode(UUID.randomUUID().toString()));
         usuarioDAO.guardar(usuario);
+    }
+
+    /**
+     * Indica si el usuario es quien hace la petición. Impide que un administrador se elimine,
+     * se desactive o se quite el rol a sí mismo: como solo un administrador activo puede hacer
+     * esos cambios, así nunca se queda el sistema sin administradores.
+     */
+    private boolean esUsuarioAutenticado(Long idUsuario) {
+        Authentication autenticacion = SecurityContextHolder.getContext().getAuthentication();
+        return autenticacion != null
+                && autenticacion.getPrincipal() instanceof UsuarioPrincipal principal
+                && idUsuario.equals(principal.getIdUsuario());
     }
 
     private Usuario buscarEntidad(Long idUsuario) {

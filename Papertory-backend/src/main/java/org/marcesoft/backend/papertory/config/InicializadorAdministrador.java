@@ -3,6 +3,7 @@ package org.marcesoft.backend.papertory.config;
 import org.marcesoft.backend.papertory.dao.UsuarioDAO;
 import org.marcesoft.backend.papertory.modelo.Usuario;
 import org.marcesoft.backend.papertory.modelo.enums.RolUsuario;
+import org.marcesoft.backend.papertory.validacion.ReglasContrasena;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,7 +26,6 @@ import java.util.Locale;
 public class InicializadorAdministrador implements ApplicationRunner {
 
     private static final Logger LOG = LoggerFactory.getLogger(InicializadorAdministrador.class);
-    private static final int LONGITUD_MINIMA_CONTRASENA = 8;
 
     private final UsuarioDAO usuarioDAO;
     private final PasswordEncoder passwordEncoder;
@@ -55,9 +55,13 @@ public class InicializadorAdministrador implements ApplicationRunner {
             LOG.debug("Ya existen usuarios: no se crea el administrador inicial");
             return;
         }
-        if (contrasena.length() < LONGITUD_MINIMA_CONTRASENA) {
+        if (contrasena.length() < ReglasContrasena.MINIMO_CARACTERES) {
             throw new IllegalStateException("PAPERTORY_ADMIN_CONTRASENA debe tener al menos "
-                    + LONGITUD_MINIMA_CONTRASENA + " caracteres");
+                    + ReglasContrasena.MINIMO_CARACTERES + " caracteres");
+        }
+        if (ReglasContrasena.superaMaximoBytes(contrasena)) {
+            throw new IllegalStateException("PAPERTORY_ADMIN_CONTRASENA no puede ocupar más de "
+                    + ReglasContrasena.MAXIMO_BYTES + " bytes (máximo de BCrypt)");
         }
 
         String correoNormalizado = correo.trim().toLowerCase(Locale.ROOT);

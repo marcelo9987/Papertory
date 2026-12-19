@@ -23,6 +23,32 @@ export type RespuestaLogin = {
     rol: RolUsuario;
 };
 
+// ---- Usuarios ----
+
+export type Usuario = {
+    idUsuario: number;
+    nombre: string;
+    correo: string;
+    rol: RolUsuario;
+    activo: boolean;
+};
+
+export type CrearUsuario = {
+    nombre: string;
+    correo: string;
+    contrasena: string;
+    rol: RolUsuario;
+};
+
+// Si nuevaContrasena es null, se conserva la actual
+export type ActualizarUsuario = {
+    nombre: string;
+    correo: string;
+    nuevaContrasena: string | null;
+    rol: RolUsuario;
+    activo: boolean;
+};
+
 // ---- Catálogos ----
 
 export type Producto = {

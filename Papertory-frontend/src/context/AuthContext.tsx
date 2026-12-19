@@ -2,7 +2,7 @@
 
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 import { login as loginApi } from "@/lib/api/auth";
-import { borrarSesion, guardarSesion, leerSesion, Sesion } from "@/lib/sesion";
+import { actualizarSesion, borrarSesion, guardarSesion, leerSesion, Sesion } from "@/lib/sesion";
 
 type AuthContextType = {
     sesion: Sesion | null;
@@ -11,6 +11,8 @@ type AuthContextType = {
     esAdmin: boolean;
     iniciarSesion: (correo: string, contrasena: string) => Promise<void>;
     cerrarSesion: () => void;
+    // Actualiza el nombre mostrado si el usuario edita sus propios datos
+    cambiarNombreSesion: (nombre: string) => void;
 };
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -45,6 +47,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setSesion(null);
     };
 
+    const cambiarNombreSesion = (nombre: string) => {
+        if (sesion) setSesion(actualizarSesion(sesion, { nombre }));
+    };
+
     return (
         <AuthContext.Provider value={{
             sesion,
@@ -52,6 +58,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             esAdmin: sesion?.rol === "ADMIN",
             iniciarSesion,
             cerrarSesion,
+            cambiarNombreSesion,
         }}>
             {children}
         </AuthContext.Provider>

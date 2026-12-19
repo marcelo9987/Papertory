@@ -14,9 +14,15 @@ const ENLACES = [
     { href: "/informes", texto: "Informes" },
 ];
 
+// Solo visibles para administradores
+const ENLACES_ADMIN = [
+    { href: "/usuarios", texto: "Usuarios" },
+];
+
 export const Menu = () => {
     const ruta = usePathname();
-    const { sesion, cerrarSesion } = useAuth();
+    const { sesion, esAdmin, cerrarSesion } = useAuth();
+    const enlaces = esAdmin ? [...ENLACES, ...ENLACES_ADMIN] : ENLACES;
 
     // "/" solo está activo en el inicio; el resto, también en sus subpáginas
     const estaActivo = (href: string) =>
@@ -30,7 +36,7 @@ export const Menu = () => {
             </Link>
 
             <nav className="menu-enlaces">
-                {ENLACES.map((enlace) => (
+                {enlaces.map((enlace) => (
                     <Link key={enlace.href} href={enlace.href}
                           className={estaActivo(enlace.href) ? "activo" : ""}>
                         {enlace.texto}

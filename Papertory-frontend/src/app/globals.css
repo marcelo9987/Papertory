@@ -367,3 +367,8 @@ button:disabled {
   letter-spacing: normal;
   border-bottom: 0;
 }
+
+.acciones-fila {
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+}

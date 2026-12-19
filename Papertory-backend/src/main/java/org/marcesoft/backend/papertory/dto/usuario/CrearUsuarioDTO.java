@@ -5,6 +5,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import org.marcesoft.backend.papertory.modelo.enums.RolUsuario;
+import org.marcesoft.backend.papertory.validacion.MaximoBytesContrasena;
+import org.marcesoft.backend.papertory.validacion.ReglasContrasena;
 
 /**
  * Datos para crear un nuevo usuario.
@@ -20,7 +22,9 @@ public record CrearUsuarioDTO(
         String correo,
 
         @NotBlank(message = "La contraseña es obligatoria")
-        @Size(min = 8, max = 128, message = "La contraseña debe tener entre 8 y 128 caracteres")
+        @Size(min = ReglasContrasena.MINIMO_CARACTERES,
+                message = "La contraseña debe tener al menos " + ReglasContrasena.MINIMO_CARACTERES + " caracteres")
+        @MaximoBytesContrasena
         String contrasena,
 
         @NotNull(message = "El rol es obligatorio")

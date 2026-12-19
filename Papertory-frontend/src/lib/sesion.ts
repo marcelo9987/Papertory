@@ -34,3 +34,10 @@ export const guardarSesion = (respuesta: RespuestaLogin): Sesion => {
 export const borrarSesion = () => {
     localStorage.removeItem(CLAVE);
 };
+
+// Cambia datos del usuario en la sesión guardada (por ejemplo, si edita su propio nombre)
+export const actualizarSesion = (sesion: Sesion, cambios: Partial<RespuestaLogin>): Sesion => {
+    const nueva: Sesion = { ...sesion, ...cambios };
+    localStorage.setItem(CLAVE, JSON.stringify(nueva));
+    return nueva;
+};
