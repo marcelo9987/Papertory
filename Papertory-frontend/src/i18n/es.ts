@@ -103,6 +103,13 @@ export const es = {
     noEncontrada: {
         titulo: "Página no encontrada",
         texto: "La dirección no corresponde a ninguna pantalla de Papertory.",
+    },
+
+    // Pantalla de error completa (sin permiso, recurso que no existe...)
+    paginaError: {
+        titulo403: "Sin permiso",
+        titulo404: "No encontrado",
+        tituloOtro: "Algo ha fallado",
         volver: "Volver al inicio",
     },
 

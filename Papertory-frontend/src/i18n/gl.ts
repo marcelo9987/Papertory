@@ -101,6 +101,12 @@ export const gl: Textos = {
     noEncontrada: {
         titulo: "Páxina non atopada",
         texto: "O enderezo non corresponde a ningunha pantalla de Papertory.",
+    },
+
+    paginaError: {
+        titulo403: "Sen permiso",
+        titulo404: "Non atopado",
+        tituloOtro: "Algo fallou",
         volver: "Volver ao inicio",
     },
 

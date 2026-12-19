@@ -101,6 +101,12 @@ export const en: Textos = {
     noEncontrada: {
         titulo: "Page not found",
         texto: "This address does not match any Papertory screen.",
+    },
+
+    paginaError: {
+        titulo403: "Access denied",
+        titulo404: "Not found",
+        tituloOtro: "Something went wrong",
         volver: "Back to home",
     },
 

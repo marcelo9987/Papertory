@@ -62,7 +62,7 @@ const DetalleProducto = () => {
 
     return (
         <>
-            <Estado cargando={producto.cargando} error={producto.error}/>
+            <Estado cargando={producto.cargando} error={producto.error} pantallaCompleta/>
 
             {p &&
                 <>

@@ -7,7 +7,7 @@ import { getProducto } from "@/lib/api/productos";
 import { useCarga } from "@/lib/useCarga";
 import { Estado } from "@/components/Estado/Estado";
 import { ProductoForm } from "@/components/ProductoForm/ProductoForm";
-import { MensajeConGato } from "@/components/MensajeError/MensajeError";
+import { PaginaError, PaginaErrorApi } from "@/components/MensajeError/MensajeError";
 import { useIdioma } from "@/context/IdiomaContext";
 
 const EditarProducto = () => {
@@ -21,15 +21,18 @@ const EditarProducto = () => {
     }, [t]);
 
     if (!esAdmin) {
-        return <MensajeConGato estado={403} mensaje={t.productos.soloAdminEditar}/>;
+        return <PaginaError estado={403} mensaje={t.productos.soloAdminEditar}/>;
     }
+
+    // Si el producto no existe, la página entera es el error (sin la cabecera "Editar producto")
+    if (error) return <PaginaErrorApi error={error}/>;
 
     return (
         <>
             <header className="cabecera-pagina">
                 <h1>{t.productos.tituloEditar}</h1>
             </header>
-            <Estado cargando={cargando} error={error}/>
+            <Estado cargando={cargando} error={null}/>
             {producto && <ProductoForm producto={producto}/>}
         </>
     );

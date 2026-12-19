@@ -8,7 +8,7 @@ import { useCarga } from "@/lib/useCarga";
 import { Estado } from "@/components/Estado/Estado";
 import { LocalizacionDialogo } from "@/components/LocalizacionDialogo/LocalizacionDialogo";
 import { Localizacion } from "@/types";
-import { MensajeConGato, MensajeError } from "@/components/MensajeError/MensajeError";
+import { MensajeError, PaginaError } from "@/components/MensajeError/MensajeError";
 import { useIdioma } from "@/context/IdiomaContext";
 
 // Qué diálogo está abierto: ninguno, alta de localización o edición de una concreta
@@ -31,12 +31,7 @@ const Localizaciones = () => {
     }, [t]);
 
     if (!esAdmin) {
-        return (
-            <>
-                <header className="cabecera-pagina"><h1>{t.localizaciones.titulo}</h1></header>
-                <MensajeConGato estado={403} mensaje={t.localizaciones.soloAdmin}/>
-            </>
-        );
+        return <PaginaError estado={403} mensaje={t.localizaciones.soloAdmin}/>;
     }
 
     const alGuardar = (guardada: Localizacion) => {

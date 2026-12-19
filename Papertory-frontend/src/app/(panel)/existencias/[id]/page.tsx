@@ -44,7 +44,7 @@ const DetalleExistencia = () => {
 
     return (
         <>
-            <Estado cargando={existencia.cargando} error={existencia.error}/>
+            <Estado cargando={existencia.cargando} error={existencia.error} pantallaCompleta/>
 
             {ex &&
                 <>

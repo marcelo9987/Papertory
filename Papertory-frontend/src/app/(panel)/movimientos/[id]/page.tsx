@@ -53,7 +53,7 @@ const DetalleMovimiento = () => {
 
     return (
         <>
-            <Estado cargando={cargando} error={error}/>
+            <Estado cargando={cargando} error={error} pantallaCompleta/>
 
             {m &&
                 <>

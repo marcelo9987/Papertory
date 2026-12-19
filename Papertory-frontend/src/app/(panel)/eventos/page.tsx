@@ -9,7 +9,7 @@ import { useCarga } from "@/lib/useCarga";
 import { Estado } from "@/components/Estado/Estado";
 import { EventoDialogo } from "@/components/EventoDialogo/EventoDialogo";
 import { Evento } from "@/types";
-import { MensajeConGato, MensajeError } from "@/components/MensajeError/MensajeError";
+import { MensajeError, PaginaError } from "@/components/MensajeError/MensajeError";
 import { useIdioma } from "@/context/IdiomaContext";
 
 // Qué diálogo está abierto: ninguno, alta de evento o edición de uno concreto
@@ -35,12 +35,7 @@ const Eventos = () => {
     }, [t]);
 
     if (!esAdmin) {
-        return (
-            <>
-                <header className="cabecera-pagina"><h1>{t.eventos.titulo}</h1></header>
-                <MensajeConGato estado={403} mensaje={t.eventos.soloAdmin}/>
-            </>
-        );
+        return <PaginaError estado={403} mensaje={t.eventos.soloAdmin}/>;
     }
 
     const alGuardar = (guardado: Evento) => {

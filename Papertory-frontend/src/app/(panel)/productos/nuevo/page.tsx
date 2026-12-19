@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { ProductoForm } from "@/components/ProductoForm/ProductoForm";
-import { MensajeConGato } from "@/components/MensajeError/MensajeError";
+import { PaginaError } from "@/components/MensajeError/MensajeError";
 import { useIdioma } from "@/context/IdiomaContext";
 
 const NuevoProducto = () => {
@@ -14,14 +14,16 @@ const NuevoProducto = () => {
         document.title = `${t.productos.nuevo} · Papertory`;
     }, [t]);
 
+    if (!esAdmin) {
+        return <PaginaError estado={403} mensaje={t.productos.soloAdminCrear}/>;
+    }
+
     return (
         <>
             <header className="cabecera-pagina">
                 <h1>{t.productos.nuevo}</h1>
             </header>
-            {esAdmin
-                ? <ProductoForm/>
-                : <MensajeConGato estado={403} mensaje={t.productos.soloAdminCrear}/>}
+            <ProductoForm/>
         </>
     );
 };

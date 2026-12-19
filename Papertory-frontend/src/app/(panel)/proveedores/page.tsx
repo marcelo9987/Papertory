@@ -8,7 +8,7 @@ import { useCarga } from "@/lib/useCarga";
 import { Estado } from "@/components/Estado/Estado";
 import { ProveedorDialogo } from "@/components/ProveedorDialogo/ProveedorDialogo";
 import { Proveedor } from "@/types";
-import { MensajeConGato, MensajeError } from "@/components/MensajeError/MensajeError";
+import { MensajeError, PaginaError } from "@/components/MensajeError/MensajeError";
 import { useIdioma } from "@/context/IdiomaContext";
 
 // Qué diálogo está abierto: ninguno, alta de proveedor o edición de uno concreto
@@ -31,12 +31,7 @@ const Proveedores = () => {
     }, [t]);
 
     if (!esAdmin) {
-        return (
-            <>
-                <header className="cabecera-pagina"><h1>{t.proveedores.titulo}</h1></header>
-                <MensajeConGato estado={403} mensaje={t.proveedores.soloAdmin}/>
-            </>
-        );
+        return <PaginaError estado={403} mensaje={t.proveedores.soloAdmin}/>;
     }
 
     const alGuardar = (guardado: Proveedor) => {
