@@ -110,6 +110,10 @@ export const en: Textos = {
         volver: "Back to home",
     },
 
+    avisoServidor: {
+        arrancando: "The server was asleep and is starting up. This can take up to a minute.",
+    },
+
     inicio: {
         titulo: "Home",
         saludo: (nombre) => `Hello, ${nombre}`,

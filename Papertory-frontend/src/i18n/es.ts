@@ -113,6 +113,10 @@ export const es = {
         volver: "Volver al inicio",
     },
 
+    avisoServidor: {
+        arrancando: "El servidor estaba en reposo y se está poniendo en marcha. Puede tardar hasta un minuto.",
+    },
+
     inicio: {
         titulo: "Inicio",
         saludo: (nombre: string) => `Hola, ${nombre}`,

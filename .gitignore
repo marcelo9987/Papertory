@@ -38,6 +38,8 @@ build/
 .DS_Store
 ### Secretos locales ###
 .env
+# Cadena de conexión a Neon (despliegue): lleva la contraseña del propietario
+.env.neon
 
 ### Material local (non vai no repositorio) ###
 Papertory-backend/skills/

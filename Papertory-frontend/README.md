@@ -35,6 +35,13 @@ PAPERTORY_GATOS_HTTP=false npm run dev
 > En `npm run build` estas variables se fijan al compilar: defínelas antes del build. También se pueden poner
 > en un fichero `.env.local` en esta carpeta (ignorado por git); con `next dev`, hay que reiniciarlo tras cambiarlo.
 
+## Despliegue
+
+Ver [`DESPLIEGUE.md`](../DESPLIEGUE.md) (Vercel + Render + Neon, gratis). Como el backend de Render se duerme tras
+15 minutos sin uso, las peticiones esperan hasta 100 s y, si tardan más de 4 s, aparece un aviso de que el
+servidor se está poniendo en marcha (`components/AvisoServidor`). El login lo despierta al abrirse
+(`/api/salud`, que Next reenvía a `/actuator/health`).
+
 ## Estructura
 
 ```text

@@ -4,6 +4,7 @@ import React from "react";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { IdiomaProvider } from "@/context/IdiomaContext";
+import { AvisoServidor } from "@/components/AvisoServidor/AvisoServidor";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -28,6 +29,7 @@ export default function RootLayout({
           <AuthProvider>
             {children}
           </AuthProvider>
+          <AvisoServidor/>
         </IdiomaProvider>
       </body>
     </html>

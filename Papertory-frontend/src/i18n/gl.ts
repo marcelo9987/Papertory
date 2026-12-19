@@ -110,6 +110,10 @@ export const gl: Textos = {
         volver: "Volver ao inicio",
     },
 
+    avisoServidor: {
+        arrancando: "O servidor estaba en repouso e está arrancando. Pode tardar ata un minuto.",
+    },
+
     inicio: {
         titulo: "Inicio",
         saludo: (nombre) => `Ola, ${nombre}`,

@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { ErrorApi, leerError } from "@/lib/errores";
+import { despertarServidor } from "@/lib/api/axios";
 import { MensajeError } from "@/components/MensajeError/MensajeError";
 import { SelectorIdioma } from "@/components/SelectorIdioma/SelectorIdioma";
 import "./page.css";
@@ -22,6 +23,11 @@ const Login = () => {
     useEffect(() => {
         document.title = `${t.login.titulo} · Papertory`;
     }, [t]);
+
+    // Si el backend está dormido, empieza a arrancar mientras se escribe la contraseña
+    useEffect(() => {
+        despertarServidor();
+    }, []);
 
     // Si ya hay sesión, directamente al panel
     useEffect(() => {

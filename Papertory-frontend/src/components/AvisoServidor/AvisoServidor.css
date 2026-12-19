@@ -1,0 +1,41 @@
+.aviso-servidor {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: min(92vw, 520px);
+  padding: 0.75rem 1rem;
+  border-radius: var(--radio);
+  color: var(--aviso);
+  background: var(--aviso-claro);
+  box-shadow: var(--sombra);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* Círculo que gira mientras se espera */
+.aviso-servidor-icono {
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: aviso-servidor-girar 0.9s linear infinite;
+}
+
+@keyframes aviso-servidor-girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aviso-servidor-icono {
+    animation: none;
+  }
+}

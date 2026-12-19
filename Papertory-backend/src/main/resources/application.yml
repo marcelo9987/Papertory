@@ -31,6 +31,10 @@ spring:
       hibernate:
         format_sql: true
 
+server:
+  # Render (y otros servicios) indican el puerto en la variable PORT; en local, 8080
+  port: ${PORT:8080}
+
 logging:
   level:
     # Hibernate no puede leer driver, autocommit, aislamiento ni pool cuando la conexión llega

@@ -20,6 +20,11 @@ const nextConfig: NextConfig = {
   env: { PAPERTORY_GATOS_HTTP: gatosHttp },
   async rewrites() {
     return [
+      // Comprobación de salud sin sesión: el login la usa para despertar el backend (ver despertarServidor)
+      {
+        source: "/api/salud",
+        destination: `${urlBackend}/actuator/health`,
+      },
       {
         source: "/api/:ruta*",
         destination: `${urlBackend}/api/:ruta*`,
