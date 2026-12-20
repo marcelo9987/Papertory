@@ -15,6 +15,11 @@ const Movimientos = () => {
     const { t } = useIdioma();
     const [idEvento, setIdEvento] = useState<string>("");
     const [tipo, setTipo] = useState<string>("");
+    const [idUsuario, setIdUsuario] = useState<string>("");
+    // Usuarios vistos en los movimientos cargados. Listar /usuarios es solo para administradores,
+    // así que las opciones salen de aquí. Se acumulan para que el usuario elegido no desaparezca
+    // del desplegable al cambiar de evento.
+    const [usuarios, setUsuarios] = useState<Map<number, string>>(new Map());
 
     const { datos: movimientos, cargando, error } = useCarga(
         () => getMovimientos({ idEvento: idEvento ? Number(idEvento) : undefined }), [idEvento]);
@@ -24,10 +29,23 @@ const Movimientos = () => {
         document.title = `${t.movimientos.titulo} · Papertory`;
     }, [t]);
 
-    // El tipo se filtra aquí: el backend no tiene ese filtro. Los más recientes primero.
+    useEffect(() => {
+        if (!movimientos?.length) return;
+        setUsuarios((previos) => {
+            const nuevos = new Map(previos);
+            movimientos.forEach((m) => nuevos.set(m.idUsuario, m.nombreUsuario));
+            return nuevos;
+        });
+    }, [movimientos]);
+
+    // El backend solo admite un filtro a la vez: el evento va al servidor y el tipo y el usuario
+    // se filtran aquí. Los más recientes primero.
     const visibles = (movimientos ?? [])
         .filter((m) => !tipo || m.tipo === tipo)
+        .filter((m) => !idUsuario || m.idUsuario === Number(idUsuario))
         .sort((a, b) => b.fecha.localeCompare(a.fecha) || b.idMovimiento - a.idMovimiento);
+
+    const opcionesUsuario = [...usuarios.entries()].sort(([, a], [, b]) => a.localeCompare(b));
 
     return (
         <>
@@ -57,6 +75,15 @@ const Movimientos = () => {
                         <option value="">{t.comun.todos}</option>
                         {Object.entries(t.enums.tipoMovimiento).map(([valor, nombre]) => (
                             <option key={valor} value={valor as TipoMovimiento}>{nombre}</option>
+                        ))}
+                    </select>
+                </label>
+                <label>
+                    {t.comun.usuario}
+                    <select value={idUsuario} onChange={(e) => setIdUsuario(e.target.value)}>
+                        <option value="">{t.comun.todos}</option>
+                        {opcionesUsuario.map(([id, nombre]) => (
+                            <option key={id} value={id}>{nombre}</option>
                         ))}
                     </select>
                 </label>
