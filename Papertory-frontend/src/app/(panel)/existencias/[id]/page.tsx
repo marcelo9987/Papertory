@@ -88,6 +88,8 @@ const DetalleExistencia = () => {
                                     {t.existencias.registrarApertura}
                                     <input type="date" required min={ex.fechaEntrada} max={hoy()} value={fechaApertura}
                                            onChange={(e) => setFechaApertura(e.target.value)}/>
+                                    {errorApertura?.campos.fechaApertura &&
+                                        <small className="error-campo">{errorApertura.campos.fechaApertura}</small>}
                                 </label>
                                 <button className="boton-secundario" type="submit" disabled={guardando}>
                                     {guardando ? t.comun.guardando : t.existencias.guardarApertura}
