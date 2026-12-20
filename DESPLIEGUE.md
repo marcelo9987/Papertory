@@ -6,6 +6,8 @@
 | Backend (Spring Boot) | [Render](https://render.com), servicio web Docker | 512 MB; **se duerme a los 15 min sin uso** y tarda ~1 min en despertar |
 | Front (Next.js) | [Vercel](https://vercel.com), plan Hobby | Solo uso no comercial |
 
+Dirección pública: **https://www.papertory.eu** (ver [4. Dominio propio](#4-dominio-propio-papertoryeu)).
+
 El navegador solo habla con Vercel: Next reenvía `/api/*` al backend de Render (`rewrites` en
 `Papertory-frontend/next.config.ts`), así que no hace falta CORS. Vercel espera al backend hasta 120 s; el front
 espera 100 s y, si una petición tarda más de 4 s, muestra el aviso "el servidor se está poniendo en marcha"
@@ -76,7 +78,22 @@ correo en **/usuarios**) y **borrar `PAPERTORY_ADMIN_CONTRASENA` de Render**.
 
 Las dos variables se leen al compilar: si se cambian, hay que volver a desplegar.
 
-## 4. Después
+## 4. Dominio propio: papertory.eu
+
+La aplicación se sirve en **https://www.papertory.eu**. `https://papertory.eu` redirige allí (308), y
+`https://papertory.vercel.app` sigue funcionando.
+
+El dominio está registrado en [Dinahosting](https://dinahosting.com), que también gestiona el DNS. En Vercel
+(*Settings → Domains*) se añaden `papertory.eu` y `www.papertory.eu`, con `www` como principal, y en el DNS de
+Dinahosting se crean los registros que indica Vercel en esa página: un **A** para `papertory.eu` y un **CNAME** para
+`www`. En `www` no puede quedar ningún otro registro, como el A de redirección que Dinahosting pone por defecto.
+
+Vercel emite y renueva solo el certificado HTTPS cuando el DNS es correcto; mientras tanto, HTTPS falla aunque HTTP
+ya responda. Para comprobar el DNS sin cachés intermedias: `dig www.papertory.eu @1.1.1.1`.
+
+El dominio no cambia nada en el backend ni en el CORS: el navegador sigue hablando solo con Vercel.
+
+## 5. Después
 
 - Cada `git push` a `main` vuelve a desplegar el backend (Render) y el front (Vercel).
 - Los cambios del esquema **no** se aplican solos: hay que lanzarlos a mano contra Neon (y Hibernate
